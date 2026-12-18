@@ -1,1147 +1,1172 @@
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <title>Naturklänge — Sleep & Chill</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            oled: '#050811',
-            surface: '#0c1220',
-            surfaceElevated: '#131c31',
-          },
-        },
-      },
-    };
-  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Naturklänge — Sleep &amp; Chill (iOS 12 Ready)</title>
   <style>
-    /* OLED-freundliches Grundlayout & Touch-Optimierung */
-    html, body {
-      background-color: #050811;
-      color: #e6edf7;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+    /* =======================================================================
+       Eigenständiges Dark-Mode-Design (Offline, kein externes CSS/JS/Fonts)
+       Optimiert für iOS 12 Safari WebKit & moderne Smartphones
+       ======================================================================= */
+    :root {
+      --bg: #050811;
+      --surface: #0c1220;
+      --surface-2: #131c31;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #eef4fc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
     }
 
-    /* Eigene, große Slider für einfache Handy-Bedienung */
-    input[type="range"].sound-slider {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .dot.running {
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+
+    .dot.suspended {
+      background: var(--warn);
+    }
+
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #04101d;
+      border-color: transparent;
+      min-width: 64px;
+      min-height: 58px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .btn-primary.playing {
+      background: var(--ok);
+    }
+
+    .btn-test {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 12px;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+
+    /* Karten */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .master-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .master-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .label-bold {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .mono-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Slider (große Touch-Ziele für iOS) */
+    input[type="range"].slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 36px; /* Großes Touch-Target */
+      height: 38px;
+      margin: 0;
       background: transparent;
       cursor: pointer;
-      touch-action: none;
+      touch-action: pan-y;
     }
 
-    input[type="range"].sound-slider::-webkit-slider-runnable-track {
+    input[type="range"].slider::-webkit-slider-runnable-track {
       height: 8px;
-      border-radius: 9999px;
-      background: linear-gradient(
-        to right,
-        var(--slider-fill, #38bdf8) 0%,
-        var(--slider-fill, #38bdf8) var(--slider-pct, 50%),
-        rgba(148, 163, 184, 0.18) var(--slider-pct, 50%),
-        rgba(148, 163, 184, 0.18) 100%
-      );
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
     }
 
-    input[type="range"].sound-slider::-webkit-slider-thumb {
+    input[type="range"].slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
       background: #f8fafc;
-      border: 3px solid var(--slider-fill, #38bdf8);
-      margin-top: -8px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
-      transition: transform 0.12s ease;
+      border: 3px solid var(--accent);
+      margin-top: -9px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     }
 
-    input[type="range"].sound-slider:active::-webkit-slider-thumb {
-      transform: scale(1.18);
+    /* Presets */
+    .section-title {
+      margin: 14px 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
-    input[type="range"].sound-slider::-moz-range-track {
-      height: 8px;
-      border-radius: 9999px;
-      background: rgba(148, 163, 184, 0.18);
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
-    input[type="range"].sound-slider::-moz-range-progress {
-      height: 8px;
-      border-radius: 9999px;
-      background: var(--slider-fill, #38bdf8);
+    .preset-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 48px;
+      touch-action: manipulation;
     }
 
-    input[type="range"].sound-slider::-moz-range-thumb {
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      background: #f8fafc;
-      border: 3px solid var(--slider-fill, #38bdf8);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
     }
 
-    /* Sanftes Pulsieren bei aktivem Fade */
-    @keyframes fadePulse {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 1; }
+    /* Sleep-Timer */
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
     }
-    .fade-indicator {
-      animation: fadePulse 1.6s ease-in-out infinite;
+
+    .timer-btn {
+      padding: 10px 4px;
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .timer-btn.active {
+      border-color: #818cf8;
+      background: rgba(129, 140, 248, 0.22);
+      color: #e0e7ff;
+    }
+
+    /* Sound-Karten */
+    .sound-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .sound-card.active {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .sound-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sound-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sound-emoji {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .sound-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .sound-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .toggle-btn {
+      min-width: 66px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toggle-btn.on {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #a7f3d0;
+    }
+
+    .sound-controls {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 10px;
+      align-items: center;
+    }
+
+    .fade-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    select.fade-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      min-height: 36px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="min-h-screen bg-oled text-slate-100 antialiased selection:bg-sky-500/30">
-  <!-- Haupt-Container (Mobile-First, kein horizontales Scrollen) -->
-  <div class="mx-auto flex min-h-screen max-w-xl flex-col px-4 pb-28 pt-5 sm:px-6">
-
-    <!-- Header -->
-    <header class="mb-5 flex items-center justify-between gap-3">
+<body>
+  <div class="wrap">
+    <!-- Header mit Audio-Status & Test-Ton (2s) -->
+    <header class="header">
       <div>
-        <h1 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Naturklänge</h1>
-        <p class="text-xs text-slate-400 sm:text-sm">Offline · Web Audio Synthese · Echtes Fading</p>
+        <h1 class="title">Naturklänge</h1>
+        <p class="subtitle">Offline · iOS 12 WebKit Audio · Echtes Gain-Fading</p>
       </div>
-      <div id="audioStatusBadge" class="flex items-center gap-2 rounded-full border border-slate-800 bg-surface px-3 py-1.5 text-xs font-medium text-slate-400">
-        <span id="statusDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
-        <span id="statusText">Bereit</span>
+      <div class="header-actions">
+        <div class="status-pill" id="audioStatusPill" title="Web Audio Status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">init (0 Hz)</span>
+        </div>
+        <button type="button" class="btn btn-test" id="testToneBtn">Test-Ton (2s)</button>
       </div>
     </header>
 
     <!-- Master-Steuerung -->
-    <section aria-label="Master-Steuerung" class="mb-4 rounded-3xl border border-slate-800/90 bg-surface p-4 shadow-xl shadow-black/40 sm:p-5">
-      <div class="flex items-center gap-4">
-        <button
-          id="masterPlayBtn"
-          type="button"
-          aria-pressed="false"
-          class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25 transition active:scale-95 hover:bg-sky-400"
-        >
-          <!-- Play SVG -->
-          <svg id="playIcon" class="h-7 w-7 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
-          </svg>
-          <!-- Pause SVG -->
-          <svg id="pauseIcon" class="hidden h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
-            <rect x="6" y="4.75" width="4.2" height="14.5" rx="1.2" />
-            <rect x="13.8" y="4.75" width="4.2" height="14.5" rx="1.2" />
-          </svg>
-        </button>
-
-        <div class="min-w-0 flex-1">
-          <div class="mb-1 flex items-center justify-between">
-            <label for="masterVolumeSlider" class="text-sm font-medium text-slate-200">Gesamtlautstärke</label>
-            <span id="masterVolumeValue" class="text-sm font-semibold tabular-nums text-sky-400">75%</span>
+    <section class="card" aria-label="Master-Steuerung">
+      <div class="master-row">
+        <button type="button" class="btn btn-primary" id="masterBtn" aria-pressed="false">Play</button>
+        <div class="master-meta">
+          <div class="row-top">
+            <span class="label-bold">Master-Lautstärke</span>
+            <span class="mono-val" id="masterVal">80%</span>
           </div>
-          <input
-            id="masterVolumeSlider"
-            type="range"
-            min="0"
-            max="100"
-            value="75"
-            class="sound-slider"
-            style="--slider-fill: #38bdf8; --slider-pct: 75%;"
-          />
-          <div class="mt-0.5 flex items-center justify-between text-[11px] text-slate-400">
-            <span id="masterFadeLabel">Fade: 2,5s ein / 3,0s aus</span>
-            <span id="activeCountLabel">0 aktiv</span>
+          <input type="range" class="slider" id="masterSlider" min="0" max="100" value="80" />
+          <div class="sub-row">
+            <span id="activeSummary">0 Sounds aktiv</span>
+            <button type="button" id="stopAllBtn" style="background:none;border:none;color:#94a3b8;font-size:11px;font-weight:600;padding:2px 4px;cursor:pointer;">Alle ausfaden</button>
           </div>
         </div>
       </div>
 
-      <!-- Kombi-Presets (Crossfade) -->
-      <div class="mt-4 border-t border-slate-800/80 pt-3.5">
-        <div class="mb-2 flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Kombis (per Fade)</span>
-          <span id="presetFeedback" class="text-xs text-sky-400 opacity-0 transition-opacity"></span>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            data-preset="rainNight"
-            class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated px-2 py-2.5 text-center transition active:scale-95 hover:border-sky-500/50"
-          >
-            <span class="text-lg leading-none">🌧️</span>
-            <span class="mt-1 text-xs font-medium text-slate-200">Regennacht</span>
-          </button>
-          <button
-            type="button"
-            data-preset="coast"
-            class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated px-2 py-2.5 text-center transition active:scale-95 hover:border-cyan-500/50"
-          >
-            <span class="text-lg leading-none">🌊</span>
-            <span class="mt-1 text-xs font-medium text-slate-200">Küste</span>
-          </button>
-          <button
-            type="button"
-            data-preset="forestFire"
-            class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated px-2 py-2.5 text-center transition active:scale-95 hover:border-amber-500/50"
-          >
-            <span class="text-lg leading-none">🔥</span>
-            <span class="mt-1 text-xs font-medium text-slate-200">Waldfeuer</span>
-          </button>
-        </div>
+      <div class="section-title" style="margin-top:12px;">Kombi-Presets</div>
+      <div class="grid-3">
+        <button type="button" class="preset-btn" data-preset="deepSleep">🌙 Tiefschlaf</button>
+        <button type="button" class="preset-btn" data-preset="rainforest">🌿 Regenwald</button>
+        <button type="button" class="preset-btn" data-preset="coast">🌊 Küste</button>
       </div>
     </section>
 
     <!-- Sleep-Timer -->
-    <section aria-label="Sleep-Timer" class="mb-4 rounded-3xl border border-slate-800/90 bg-surface p-4 shadow-lg shadow-black/30 sm:p-5">
-      <div class="mb-3 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-base">🌙</span>
-          <h2 class="text-sm font-semibold text-slate-100">Sleep-Timer</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="timerFadeBadge" class="hidden rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300 fade-indicator">
-            Fadet aus…
-          </span>
-          <span id="timerCountdown" class="font-mono text-sm font-semibold tabular-nums text-slate-400">Aus</span>
-        </div>
+    <section class="card" aria-label="Sleep-Timer">
+      <div class="row-top" style="margin-bottom:8px;">
+        <span class="label-bold">Sleep-Timer</span>
+        <span class="mono-val" id="timerDisplay" style="color:#a5b4fc;">Aus</span>
       </div>
-
-      <div class="grid grid-cols-6 gap-1.5">
-        <button type="button" data-timer="0" class="timer-btn rounded-xl border border-indigo-400/60 bg-indigo-500/20 py-2.5 text-xs font-semibold text-indigo-200 transition active:scale-95">Aus</button>
-        <button type="button" data-timer="15" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">15m</button>
-        <button type="button" data-timer="30" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">30m</button>
-        <button type="button" data-timer="45" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">45m</button>
-        <button type="button" data-timer="60" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">60m</button>
-        <button type="button" data-timer="90" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">90m</button>
+      <div class="grid-5">
+        <button type="button" class="timer-btn active" data-timer="0">Aus</button>
+        <button type="button" class="timer-btn" data-timer="15">15m</button>
+        <button type="button" class="timer-btn" data-timer="30">30m</button>
+        <button type="button" class="timer-btn" data-timer="60">60m</button>
+        <button type="button" class="timer-btn" data-timer="90">90m</button>
       </div>
-      <p id="timerHint" class="mt-2.5 text-[11px] text-slate-400">
-        Blendet in den letzten Minuten (bzw. letzten 15s bei kurzen Timern) sanft auf Stille ab.
-      </p>
-    </section>
-
-    <!-- Naturgeräusche-Karten -->
-    <section aria-label="Naturgeräusche" class="space-y-3">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-sm font-semibold text-slate-300">Naturgeräusche</h2>
-        <button
-          id="fadeAllOutBtn"
-          type="button"
-          class="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:bg-surface hover:text-slate-200 active:scale-95"
-        >
-          Alle ausfaden
-        </button>
-      </div>
-
-      <div id="soundCardsContainer" class="grid grid-cols-1 gap-3">
-        <!-- Karten werden per JS gerendert -->
+      <div class="sub-row" style="margin-top:8px;">
+        <span id="timerHint">Sanftes Ausblenden am Ende des Timers</span>
       </div>
     </section>
 
-    <!-- Status-Toast (kein alert()) -->
-    <div
-      id="toastBanner"
-      role="status"
-      aria-live="polite"
-      class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-6 rounded-2xl border border-slate-700/80 bg-surfaceElevated/95 px-4 py-2.5 text-xs font-medium text-slate-100 opacity-0 shadow-2xl backdrop-blur transition-all duration-300"
-    ></div>
+    <!-- 6 Naturgeräusche -->
+    <div class="section-title">Naturgeräusche</div>
+    <section id="soundsContainer" aria-label="Naturgeräusche"></section>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    /**
-     * Naturklänge Sleep & Chill Web-App
-     * Synthetisiert 6 Naturgeräusche rein über die Web Audio API (offline, kein externes Audio).
-     * Nutzt AudioParam.setTargetAtTime / linearRampToValueAtTime für echtes, knacksfreies Fading.
-     */
+    (function () {
+      'use strict';
 
-    // =========================================================================
-    // 1. Sound-Definitionen & Presets
-    // =========================================================================
-    const SOUNDS = [
-      {
-        id: 'rain',
-        name: 'Regen',
-        subtitle: 'Sanfter Regen mit feinen Tropfen',
-        icon: '🌧️',
-        color: '#38bdf8',
-        defaultVolume: 0.65,
-      },
-      {
-        id: 'thunder',
-        name: 'Gewitter',
-        subtitle: 'Regen + tiefes Rollen & Donner',
-        icon: '⛈️',
-        color: '#818cf8',
-        defaultVolume: 0.55,
-      },
-      {
-        id: 'waves',
-        name: 'Meereswellen',
-        subtitle: 'Rhythmische Brandung mit Tiefpass',
-        icon: '🌊',
-        color: '#22d3ee',
-        defaultVolume: 0.70,
-      },
-      {
-        id: 'wind',
-        name: 'Wind im Wald',
-        subtitle: 'Sanftes Bandpass-Rauschen & LFO',
-        icon: '🍃',
-        color: '#34d399',
-        defaultVolume: 0.50,
-      },
-      {
-        id: 'campfire',
-        name: 'Lagerfeuer',
-        subtitle: 'Knisternde Impulse & warme Tiefe',
-        icon: '🔥',
-        color: '#fb923c',
-        defaultVolume: 0.60,
-      },
-      {
-        id: 'stream',
-        name: 'Bach / Fluss',
-        subtitle: 'Plätscherndes, moduliertes Wasser',
-        icon: '🏞️',
-        color: '#60a5fa',
-        defaultVolume: 0.55,
-      },
-    ];
+      // =====================================================================
+      // 1. Sound-Definitionen & Presets
+      // =====================================================================
+      var SOUNDS = [
+        { id: 'rain', name: 'Regen', desc: 'Gleichmäßiger Niesel- & Landregen', emoji: '🌧️', defVol: 0.70, defFade: 2.5 },
+        { id: 'ocean', name: 'Meeresrauschen', desc: 'Langsame Brandung mit Tiefpass-LFO', emoji: '🌊', defVol: 0.75, defFade: 3.0 },
+        { id: 'forest', name: 'Wald / Wind', desc: 'Sanftes Blätterrascheln im Bandpass', emoji: '🌲', defVol: 0.50, defFade: 3.0 },
+        { id: 'thunder', name: 'Gewitter (sanft)', desc: 'Ferne Donnerrollen & Regenbasis', emoji: '⛈️', defVol: 0.60, defFade: 3.0 },
+        { id: 'stream', name: 'Bach / Wasser', desc: 'Klares, moduliertes Plätschern', emoji: '🏞️', defVol: 0.55, defFade: 2.0 },
+        { id: 'campfire', name: 'Lagerfeuer', desc: 'Warme Glut & feines Knistern', emoji: '🔥', defVol: 0.65, defFade: 2.0 }
+      ];
 
-    const PRESETS = {
-      rainNight: {
-        label: 'Regennacht',
-        volumes: { rain: 0.72, thunder: 0.45, waves: 0, wind: 0.15, campfire: 0, stream: 0 },
-      },
-      coast: {
-        label: 'Küste',
-        volumes: { rain: 0, thunder: 0, waves: 0.80, wind: 0.42, campfire: 0, stream: 0 },
-      },
-      forestFire: {
-        label: 'Waldfeuer',
-        volumes: { rain: 0, thunder: 0, waves: 0, wind: 0.35, campfire: 0.78, stream: 0.28 },
-      },
-    };
-
-    // Fade-Dauern (in Sekunden)
-    const FADE_IN_SEC = 2.5;
-    const FADE_OUT_SEC = 3.0;
-    const CROSSFADE_SEC = 2.4;
-
-    // =========================================================================
-    // 2. App-Zustand
-    // =========================================================================
-    const state = {
-      isPlaying: false,
-      masterVolume: 0.75,
-      sounds: {}, // id -> { enabled, volume, gainNode, isFading, fadeTimer }
-      timerMinutes: 0,
-      timerEndEpoch: null,
-      timerTotalMs: 0,
-      timerFadeDurationMs: 0,
-      timerInterval: null,
-      isTimerFading: false,
-    };
-
-    SOUNDS.forEach((s) => {
-      state.sounds[s.id] = {
-        enabled: false,
-        volume: s.defaultVolume,
-        gainNode: null,
-        isFading: false,
-        fadeTimeout: null,
-      };
-    });
-
-    // =========================================================================
-    // 3. Web Audio Engine (Synthese + Fading)
-    // =========================================================================
-    let audioCtx = null;
-    let masterGain = null;
-    let noiseBufferCache = null;
-    let thunderTimerId = null;
-    let campfireTimerId = null;
-    let rainDropTimerId = null;
-
-    function ensureAudioContext() {
-      if (audioCtx) {
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+      var PRESETS = {
+        deepSleep: {
+          label: 'Tiefschlaf',
+          vols: { rain: 0.65, ocean: 0.35, forest: 0.0, thunder: 0.30, stream: 0.0, campfire: 0.0 }
+        },
+        rainforest: {
+          label: 'Regenwald',
+          vols: { rain: 0.70, ocean: 0.0, forest: 0.55, thunder: 0.0, stream: 0.50, campfire: 0.0 }
+        },
+        coast: {
+          label: 'Küste',
+          vols: { rain: 0.0, ocean: 0.85, forest: 0.45, thunder: 0.0, stream: 0.0, campfire: 0.0 }
         }
-        return audioCtx;
-      }
-
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContextClass();
-
-      masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      masterGain.connect(audioCtx.destination);
-
-      // Gemeinsamer Rauschpuffer (3 Sekunden weißes Rauschen für effiziente Filterung)
-      noiseBufferCache = createWhiteNoiseBuffer(audioCtx, 3);
-
-      // Alle 6 Sound-Graphen aufbauen
-      SOUNDS.forEach((s) => {
-        const gainNode = audioCtx.createGain();
-        gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-        gainNode.connect(masterGain);
-        state.sounds[s.id].gainNode = gainNode;
-        buildSoundGraph(s.id, gainNode);
-      });
-
-      // Dynamische Ereignisse (Donner, Knistern, Regentropfen)
-      startDynamicGenerators();
-      return audioCtx;
-    }
-
-    function createWhiteNoiseBuffer(ctx, seconds) {
-      const length = Math.floor(ctx.sampleRate * seconds);
-      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-      return buffer;
-    }
-
-    function createLoopingNoise(ctx, buffer, playbackRate = 1) {
-      const src = ctx.createBufferSource();
-      src.buffer = buffer;
-      src.loop = true;
-      src.playbackRate.value = playbackRate;
-      src.start();
-      return src;
-    }
-
-    function buildSoundGraph(id, destination) {
-      const ctx = audioCtx;
-
-      if (id === 'rain') {
-        // Sanfter Regen: Bandpass + Highshelf
-        const noise = createLoopingNoise(ctx, noiseBufferCache, 1.0);
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 1450;
-        bp.Q.value = 0.55;
-
-        const gain = ctx.createGain();
-        gain.gain.value = 0.65;
-
-        noise.connect(bp);
-        bp.connect(gain);
-        gain.connect(destination);
-      }
-
-      if (id === 'thunder') {
-        // Gewitter: Grundregen + tiefes Rollen
-        const rainNoise = createLoopingNoise(ctx, noiseBufferCache, 0.92);
-        const rainFilter = ctx.createBiquadFilter();
-        rainFilter.type = 'lowpass';
-        rainFilter.frequency.value = 1100;
-        const rainGain = ctx.createGain();
-        rainGain.gain.value = 0.45;
-        rainNoise.connect(rainFilter);
-        rainFilter.connect(rainGain);
-        rainGain.connect(destination);
-
-        const rumbleNoise = createLoopingNoise(ctx, noiseBufferCache, 0.5);
-        const rumbleFilter = ctx.createBiquadFilter();
-        rumbleFilter.type = 'lowpass';
-        rumbleFilter.frequency.value = 135;
-        const rumbleGain = ctx.createGain();
-        rumbleGain.gain.value = 0.5;
-        rumbleNoise.connect(rumbleFilter);
-        rumbleFilter.connect(rumbleGain);
-        rumbleGain.connect(destination);
-      }
-
-      if (id === 'waves') {
-        // Meereswellen: Tiefpass-Rauschen + langsamer LFO (~0.11 Hz)
-        const noise = createLoopingNoise(ctx, noiseBufferCache, 0.8);
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 520;
-        lp.Q.value = 0.7;
-
-        const lfo = ctx.createOscillator();
-        lfo.type = 'sine';
-        lfo.frequency.value = 0.11; // ca. 9s Wellenzyklus
-
-        const lfoDepth = ctx.createGain();
-        lfoDepth.gain.value = 380; // moduliert Cutoff zwischen ~140Hz und ~900Hz
-        lfo.connect(lfoDepth);
-        lfoDepth.connect(lp.frequency);
-
-        const waveGain = ctx.createGain();
-        waveGain.gain.value = 0.75;
-
-        const waveLfoGain = ctx.createGain();
-        waveLfoGain.gain.value = 0.35;
-        lfo.connect(waveLfoGain);
-        waveLfoGain.connect(waveGain.gain);
-
-        noise.connect(lp);
-        lp.connect(waveGain);
-        waveGain.connect(destination);
-        lfo.start();
-      }
-
-      if (id === 'wind') {
-        // Wind im Wald: Bandpass mit langsamer LFO-Modulation
-        const noise = createLoopingNoise(ctx, noiseBufferCache, 0.85);
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 580;
-        bp.Q.value = 1.4;
-
-        const lfo = ctx.createOscillator();
-        lfo.type = 'sine';
-        lfo.frequency.value = 0.07;
-
-        const lfoGain = ctx.createGain();
-        lfoGain.gain.value = 260;
-        lfo.connect(lfoGain);
-        lfoGain.connect(bp.frequency);
-
-        const gain = ctx.createGain();
-        gain.gain.value = 0.65;
-
-        noise.connect(bp);
-        bp.connect(gain);
-        gain.connect(destination);
-        lfo.start();
-      }
-
-      if (id === 'campfire') {
-        // Lagerfeuer: Warmes Tiefenrauschen (Knistern kommt über startDynamicGenerators)
-        const noise = createLoopingNoise(ctx, noiseBufferCache, 0.65);
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 220;
-        lp.Q.value = 0.9;
-
-        const gain = ctx.createGain();
-        gain.gain.value = 0.75;
-
-        noise.connect(lp);
-        lp.connect(gain);
-        gain.connect(destination);
-      }
-
-      if (id === 'stream') {
-        // Bach / Fluss: Höherfrequentes, moduliertes Plätschern
-        const noise = createLoopingNoise(ctx, noiseBufferCache, 1.15);
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 2100;
-        bp.Q.value = 0.9;
-
-        const lfo = ctx.createOscillator();
-        lfo.type = 'triangle';
-        lfo.frequency.value = 0.32;
-
-        const lfoGain = ctx.createGain();
-        lfoGain.gain.value = 650;
-        lfo.connect(lfoGain);
-        lfoGain.connect(bp.frequency);
-
-        const gain = ctx.createGain();
-        gain.gain.value = 0.45;
-
-        noise.connect(bp);
-        bp.connect(gain);
-        gain.connect(destination);
-        lfo.start();
-      }
-    }
-
-    function startDynamicGenerators() {
-      // Gelegentlicher Donner beim Gewitter
-      const scheduleThunder = () => {
-        const delayMs = 9000 + Math.random() * 16000;
-        thunderTimerId = setTimeout(() => {
-          if (audioCtx && state.isPlaying && state.sounds.thunder.enabled && !state.isTimerFading) {
-            triggerThunderClap();
-          }
-          scheduleThunder();
-        }, delayMs);
       };
-      scheduleThunder();
 
-      // Knister-Impulse beim Lagerfeuer
-      const scheduleCrackle = () => {
-        const delayMs = 120 + Math.random() * 480;
-        campfireTimerId = setTimeout(() => {
-          if (audioCtx && state.isPlaying && state.sounds.campfire.enabled && !state.isTimerFading) {
-            triggerCrackle();
-          }
-          scheduleCrackle();
-        }, delayMs);
+      // =====================================================================
+      // 2. Zustand
+      // =====================================================================
+      var state = {
+        isPlaying: false,
+        masterVolume: 0.80,
+        unlocked: false,
+        sounds: {},
+        timerMinutes: 0,
+        timerEndEpoch: null,
+        timerFadeMs: 0,
+        timerFading: false,
+        timerInterval: null
       };
-      scheduleCrackle();
 
-      // Feine Regentropfen beim Regen
-      const scheduleRainDrop = () => {
-        const delayMs = 90 + Math.random() * 260;
-        rainDropTimerId = setTimeout(() => {
-          if (audioCtx && state.isPlaying && state.sounds.rain.enabled && !state.isTimerFading) {
-            triggerRainDrop();
-          }
-          scheduleRainDrop();
-        }, delayMs);
-      };
-      scheduleRainDrop();
-    }
-
-    function triggerThunderClap() {
-      const dest = state.sounds.thunder.gainNode;
-      if (!dest || !audioCtx) return;
-
-      const now = audioCtx.currentTime;
-      const duration = 2.4 + Math.random() * 2.2;
-      const src = audioCtx.createBufferSource();
-      src.buffer = noiseBufferCache;
-      src.playbackRate.value = 0.35 + Math.random() * 0.15;
-
-      const lp = audioCtx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(190, now);
-      lp.frequency.exponentialRampToValueAtTime(55, now + duration);
-
-      const g = audioCtx.createGain();
-      const peak = 0.45 + Math.random() * 0.4;
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(peak, now + 0.35);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      src.connect(lp);
-      lp.connect(g);
-      g.connect(dest);
-      src.start(now);
-      src.stop(now + duration + 0.1);
-    }
-
-    function triggerCrackle() {
-      const dest = state.sounds.campfire.gainNode;
-      if (!dest || !audioCtx) return;
-
-      const now = audioCtx.currentTime;
-      const dur = 0.025 + Math.random() * 0.04;
-      const src = audioCtx.createBufferSource();
-      src.buffer = noiseBufferCache;
-      src.playbackRate.value = 1.4 + Math.random() * 0.8;
-
-      const hp = audioCtx.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.value = 2400 + Math.random() * 1800;
-
-      const g = audioCtx.createGain();
-      const amp = 0.12 + Math.random() * 0.25;
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(amp, now + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      src.connect(hp);
-      hp.connect(g);
-      g.connect(dest);
-      src.start(now);
-      src.stop(now + dur + 0.01);
-    }
-
-    function triggerRainDrop() {
-      const dest = state.sounds.rain.gainNode;
-      if (!dest || !audioCtx) return;
-
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      osc.type = 'sine';
-      const baseFreq = 1800 + Math.random() * 2200;
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.045);
-
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.035 + Math.random() * 0.04, now + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
-
-      osc.connect(g);
-      g.connect(dest);
-      osc.start(now);
-      osc.stop(now + 0.06);
-    }
-
-    // =========================================================================
-    // 4. Fading-Logik (GainNode-Rampen)
-    // =========================================================================
-    function rampParam(param, targetValue, durationSec) {
-      if (!audioCtx || !param) return;
-      const now = audioCtx.currentTime;
-      const safeTarget = Math.max(0.0001, targetValue);
-      param.cancelScheduledValues(now);
-      param.setValueAtTime(Math.max(0.0001, param.value), now);
-      param.linearRampToValueAtTime(safeTarget, now + Math.max(0.02, durationSec));
-    }
-
-    function setSoundFadeBadge(id, text) {
-      const el = document.getElementById(`fadeBadge-${id}`);
-      if (!el) return;
-      if (text) {
-        el.textContent = text;
-        el.classList.remove('hidden');
-      } else {
-        el.textContent = '';
-        el.classList.add('hidden');
-      }
-    }
-
-    function setSoundEnabled(id, enabled, fadeSec = FADE_IN_SEC) {
-      const sState = state.sounds[id];
-      if (!sState) return;
-
-      ensureAudioContext();
-      sState.enabled = enabled;
-
-      if (sState.fadeTimeout) {
-        clearTimeout(sState.fadeTimeout);
-        sState.fadeTimeout = null;
+      for (var i = 0; i < SOUNDS.length; i++) {
+        var s = SOUNDS[i];
+        state.sounds[s.id] = {
+          enabled: false,
+          volume: s.defVol,
+          fadeSec: s.defFade,
+          gainNode: null
+        };
       }
 
-      const target = enabled ? sState.volume : 0.0001;
-      const effectiveFade = enabled ? fadeSec : FADE_OUT_SEC;
+      // =====================================================================
+      // 3. Web Audio API (iOS 12 WebKit kompatibel, kein AudioWorklet)
+      // =====================================================================
+      var ctx = null;
+      var masterGain = null;
+      var noiseBuffer = null;
+      var dynTimers = [];
 
-      sState.isFading = true;
-      setSoundFadeBadge(id, enabled ? 'Fadet ein…' : 'Fadet aus…');
-      rampParam(sState.gainNode.gain, target, effectiveFade);
-
-      sState.fadeTimeout = setTimeout(() => {
-        sState.isFading = false;
-        setSoundFadeBadge(id, '');
-      }, effectiveFade * 1000);
-
-      updateSoundCardUI(id);
-      updateCountsAndStatus();
-    }
-
-    function setSoundVolume(id, volume01) {
-      const sState = state.sounds[id];
-      if (!sState) return;
-      sState.volume = Math.max(0, Math.min(1, volume01));
-
-      if (audioCtx && sState.gainNode && sState.enabled && !state.isTimerFading) {
-        const now = audioCtx.currentTime;
-        sState.gainNode.gain.cancelScheduledValues(now);
-        sState.gainNode.gain.setTargetAtTime(Math.max(0.0001, sState.volume), now, 0.05);
-      }
-    }
-
-    function masterPlay(fadeSec = FADE_IN_SEC) {
-      ensureAudioContext();
-
-      // Falls noch kein Sound aktiv ist, sanft Regen starten
-      const anyEnabled = SOUNDS.some((s) => state.sounds[s.id].enabled);
-      if (!anyEnabled) {
-        state.sounds.rain.enabled = true;
-        updateSoundCardUI('rain');
+      function getAudioContextClass() {
+        return window.AudioContext || window.webkitAudioContext || null;
       }
 
-      state.isPlaying = true;
-      state.isTimerFading = false;
-      document.getElementById('timerFadeBadge').classList.add('hidden');
-
-      rampParam(masterGain.gain, state.masterVolume, fadeSec);
-
-      SOUNDS.forEach((s) => {
-        const st = state.sounds[s.id];
-        if (st.enabled) {
-          st.isFading = true;
-          setSoundFadeBadge(s.id, 'Fadet ein…');
-          rampParam(st.gainNode.gain, st.volume, fadeSec);
-          if (st.fadeTimeout) clearTimeout(st.fadeTimeout);
-          st.fadeTimeout = setTimeout(() => {
-            st.isFading = false;
-            setSoundFadeBadge(s.id, '');
-          }, fadeSec * 1000);
+      function createNoiseBuffer(audioCtx, seconds) {
+        var len = Math.floor(audioCtx.sampleRate * seconds);
+        var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var ch = buf.getChannelData(0);
+        for (var j = 0; j < len; j++) {
+          ch[j] = Math.random() * 2 - 1;
         }
-      });
+        return buf;
+      }
 
-      updateMasterUI();
-      updateCountsAndStatus();
-      showToast('Wiedergabe fadet ein…');
-    }
+      function makeLoopNoise(audioCtx, buffer, rate) {
+        var src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.playbackRate.value = rate || 1;
+        src.start(0);
+        return src;
+      }
 
-    function masterPause(fadeSec = FADE_OUT_SEC, silent = false) {
-      if (!audioCtx || !masterGain) {
+      function buildSoundNodes(id, destGain) {
+        if (id === 'rain') {
+          var n1 = makeLoopNoise(ctx, noiseBuffer, 1.0);
+          var bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1400;
+          bp.Q.value = 0.55;
+          var g = ctx.createGain();
+          g.gain.value = 0.7;
+          n1.connect(bp);
+          bp.connect(g);
+          g.connect(destGain);
+        } else if (id === 'ocean') {
+          var n2 = makeLoopNoise(ctx, noiseBuffer, 0.78);
+          var lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 520;
+          lp.Q.value = 0.7;
+
+          var lfo = ctx.createOscillator();
+          lfo.type = 'sine';
+          lfo.frequency.value = 0.11;
+          var lfoDepth = ctx.createGain();
+          lfoDepth.gain.value = 340;
+          lfo.connect(lfoDepth);
+          lfoDepth.connect(lp.frequency);
+
+          var wg = ctx.createGain();
+          wg.gain.value = 0.75;
+          var wgLfo = ctx.createGain();
+          wgLfo.gain.value = 0.32;
+          lfo.connect(wgLfo);
+          wgLfo.connect(wg.gain);
+
+          n2.connect(lp);
+          lp.connect(wg);
+          wg.connect(destGain);
+          lfo.start(0);
+        } else if (id === 'forest') {
+          var n3 = makeLoopNoise(ctx, noiseBuffer, 0.85);
+          var bpF = ctx.createBiquadFilter();
+          bpF.type = 'bandpass';
+          bpF.frequency.value = 620;
+          bpF.Q.value = 1.3;
+
+          var lfoF = ctx.createOscillator();
+          lfoF.type = 'sine';
+          lfoF.frequency.value = 0.08;
+          var lfoFG = ctx.createGain();
+          lfoFG.gain.value = 240;
+          lfoF.connect(lfoFG);
+          lfoFG.connect(bpF.frequency);
+
+          var gF = ctx.createGain();
+          gF.gain.value = 0.65;
+          n3.connect(bpF);
+          bpF.connect(gF);
+          gF.connect(destGain);
+          lfoF.start(0);
+        } else if (id === 'thunder') {
+          var n4a = makeLoopNoise(ctx, noiseBuffer, 0.92);
+          var lpA = ctx.createBiquadFilter();
+          lpA.type = 'lowpass';
+          lpA.frequency.value = 1050;
+          var gA = ctx.createGain();
+          gA.gain.value = 0.42;
+          n4a.connect(lpA);
+          lpA.connect(gA);
+          gA.connect(destGain);
+
+          var n4b = makeLoopNoise(ctx, noiseBuffer, 0.45);
+          var lpB = ctx.createBiquadFilter();
+          lpB.type = 'lowpass';
+          lpB.frequency.value = 140;
+          var gB = ctx.createGain();
+          gB.gain.value = 0.55;
+          n4b.connect(lpB);
+          lpB.connect(gB);
+          gB.connect(destGain);
+        } else if (id === 'stream') {
+          var n5 = makeLoopNoise(ctx, noiseBuffer, 1.15);
+          var bpS = ctx.createBiquadFilter();
+          bpS.type = 'bandpass';
+          bpS.frequency.value = 2050;
+          bpS.Q.value = 0.95;
+
+          var lfoS = ctx.createOscillator();
+          lfoS.type = 'triangle';
+          lfoS.frequency.value = 0.30;
+          var lfoSG = ctx.createGain();
+          lfoSG.gain.value = 600;
+          lfoS.connect(lfoSG);
+          lfoSG.connect(bpS.frequency);
+
+          var gS = ctx.createGain();
+          gS.gain.value = 0.48;
+          n5.connect(bpS);
+          bpS.connect(gS);
+          gS.connect(destGain);
+          lfoS.start(0);
+        } else if (id === 'campfire') {
+          var n6 = makeLoopNoise(ctx, noiseBuffer, 0.65);
+          var lpC = ctx.createBiquadFilter();
+          lpC.type = 'lowpass';
+          lpC.frequency.value = 230;
+          var gC = ctx.createGain();
+          gC.gain.value = 0.72;
+          n6.connect(lpC);
+          lpC.connect(gC);
+          gC.connect(destGain);
+        }
+      }
+
+      function startDynamicEvents() {
+        // Sanfter Donner
+        var t1 = setInterval(function () {
+          if (!ctx || !state.isPlaying || !state.sounds.thunder.enabled || state.timerFading) return;
+          if (Math.random() > 0.55) return;
+          var now = ctx.currentTime;
+          var dur = 2.2 + Math.random() * 1.8;
+          var src = ctx.createBufferSource();
+          src.buffer = noiseBuffer;
+          src.playbackRate.value = 0.35 + Math.random() * 0.12;
+          var lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(180, now);
+          lp.frequency.exponentialRampToValueAtTime(55, now + dur);
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.45, now + 0.3);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(state.sounds.thunder.gainNode);
+          src.start(now);
+          src.stop(now + dur + 0.05);
+        }, 7000);
+
+        // Knistern beim Lagerfeuer
+        var t2 = setInterval(function () {
+          if (!ctx || !state.isPlaying || !state.sounds.campfire.enabled || state.timerFading) return;
+          if (Math.random() > 0.65) return;
+          var now = ctx.currentTime;
+          var dur = 0.02 + Math.random() * 0.03;
+          var src = ctx.createBufferSource();
+          src.buffer = noiseBuffer;
+          src.playbackRate.value = 1.5 + Math.random() * 0.7;
+          var hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 2600;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.22, now + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(state.sounds.campfire.gainNode);
+          src.start(now);
+          src.stop(now + dur + 0.01);
+        }, 260);
+
+        dynTimers.push(t1, t2);
+      }
+
+      // iOS-12-kompatibler AudioContext-Aufbau & Unlock
+      function unlockAudio() {
+        var AudioCtx = getAudioContextClass();
+        if (!AudioCtx) {
+          showToast('Web Audio API wird von diesem Browser nicht unterstützt.');
+          return null;
+        }
+
+        if (!ctx) {
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          masterGain.connect(ctx.destination);
+
+          noiseBuffer = createNoiseBuffer(ctx, 3);
+
+          for (var i = 0; i < SOUNDS.length; i++) {
+            var s = SOUNDS[i];
+            var gNode = ctx.createGain();
+            gNode.gain.setValueAtTime(0.0001, ctx.currentTime);
+            gNode.connect(masterGain);
+            state.sounds[s.id].gainNode = gNode;
+            buildSoundNodes(s.id, gNode);
+          }
+
+          startDynamicEvents();
+        }
+
+        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+          var p = ctx.resume();
+          if (p && typeof p.then === 'function') {
+            p.then(updateStatusPill).catch(function () {});
+          }
+        }
+
+        // Stummer 1-Sample-Buffer für iOS 12 Safari WebKit Unlock
+        try {
+          var silentBuf = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+          var silentSrc = ctx.createBufferSource();
+          silentSrc.buffer = silentBuf;
+          silentSrc.connect(ctx.destination);
+          if (typeof silentSrc.start === 'function') {
+            silentSrc.start(0);
+          } else if (typeof silentSrc.noteOn === 'function') {
+            silentSrc.noteOn(0);
+          }
+          state.unlocked = true;
+        } catch (err) {
+          // Ignorieren, falls bereits entsperrt
+        }
+
+        updateStatusPill();
+        return ctx;
+      }
+
+      function rampGain(gainParam, targetValue, seconds) {
+        if (!ctx || !gainParam) return;
+        var now = ctx.currentTime;
+        var safeTarget = Math.max(0.0001, targetValue);
+        var dur = Math.max(0.05, seconds || 1.5);
+        try {
+          gainParam.cancelScheduledValues(now);
+          gainParam.setValueAtTime(Math.max(0.0001, gainParam.value), now);
+          gainParam.linearRampToValueAtTime(safeTarget, now + dur);
+        } catch (e) {
+          gainParam.setTargetAtTime(safeTarget, now, dur / 4);
+        }
+      }
+
+      // =====================================================================
+      // 4. Wiedergabe, Fading & Test-Ton
+      // =====================================================================
+      function playTestTone() {
+        var c = unlockAudio();
+        if (!c) return;
+        var now = c.currentTime;
+        var osc = c.createOscillator();
+        var g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.18, now + 0.15);
+        g.gain.linearRampToValueAtTime(0.0001, now + 2.0);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 2.05);
+        showToast('Test-Ton (440 Hz, 2s) abgespielt');
+      }
+
+      function startMaster() {
+        var c = unlockAudio();
+        if (!c) return;
+
+        var anyOn = false;
+        for (var i = 0; i < SOUNDS.length; i++) {
+          if (state.sounds[SOUNDS[i].id].enabled) {
+            anyOn = true;
+            break;
+          }
+        }
+        if (!anyOn) {
+          state.sounds.rain.enabled = true;
+          syncSoundCard('rain');
+        }
+
+        state.isPlaying = true;
+        state.timerFading = false;
+        rampGain(masterGain.gain, state.masterVolume, 1.8);
+
+        for (var j = 0; j < SOUNDS.length; j++) {
+          var sid = SOUNDS[j].id;
+          var st = state.sounds[sid];
+          if (st.enabled) {
+            rampGain(st.gainNode.gain, st.volume, st.fadeSec);
+          }
+        }
+
+        syncMasterUI();
+        updateStatusPill();
+      }
+
+      function stopMaster(fadeSec) {
         state.isPlaying = false;
-        updateMasterUI();
-        return;
+        if (ctx && masterGain) {
+          rampGain(masterGain.gain, 0.0001, fadeSec || 2.0);
+        }
+        syncMasterUI();
+        updateStatusPill();
       }
 
-      state.isPlaying = false;
-      rampParam(masterGain.gain, 0.0001, fadeSec);
+      function toggleSound(id) {
+        var c = unlockAudio();
+        if (!c) return;
+        var st = state.sounds[id];
+        st.enabled = !st.enabled;
+        syncSoundCard(id);
 
-      SOUNDS.forEach((s) => {
-        const st = state.sounds[s.id];
         if (st.enabled) {
-          st.isFading = true;
-          setSoundFadeBadge(s.id, 'Fadet aus…');
-          if (st.fadeTimeout) clearTimeout(st.fadeTimeout);
-          st.fadeTimeout = setTimeout(() => {
-            st.isFading = false;
-            setSoundFadeBadge(s.id, '');
-          }, fadeSec * 1000);
+          if (!state.isPlaying) {
+            state.isPlaying = true;
+            rampGain(masterGain.gain, state.masterVolume, 1.5);
+            syncMasterUI();
+          }
+          rampGain(st.gainNode.gain, st.volume, st.fadeSec);
+        } else {
+          rampGain(st.gainNode.gain, 0.0001, st.fadeSec);
         }
-      });
-
-      updateMasterUI();
-      updateCountsAndStatus();
-      if (!silent) showToast('Wiedergabe fadet aus…');
-    }
-
-    function applyPreset(presetKey) {
-      const preset = PRESETS[presetKey];
-      if (!preset) return;
-
-      ensureAudioContext();
-      state.isPlaying = true;
-      state.isTimerFading = false;
-      document.getElementById('timerFadeBadge').classList.add('hidden');
-
-      rampParam(masterGain.gain, state.masterVolume, 1.2);
-
-      SOUNDS.forEach((s) => {
-        const targetVol = preset.volumes[s.id] ?? 0;
-        const st = state.sounds[s.id];
-        const shouldEnable = targetVol > 0;
-
-        st.enabled = shouldEnable;
-        if (shouldEnable) {
-          st.volume = targetVol;
-        }
-
-        if (st.fadeTimeout) clearTimeout(st.fadeTimeout);
-        st.isFading = true;
-        setSoundFadeBadge(s.id, shouldEnable ? 'Crossfade…' : 'Fadet aus…');
-        rampParam(st.gainNode.gain, shouldEnable ? targetVol : 0.0001, CROSSFADE_SEC);
-
-        st.fadeTimeout = setTimeout(() => {
-          st.isFading = false;
-          setSoundFadeBadge(s.id, '');
-        }, CROSSFADE_SEC * 1000);
-
-        updateSoundCardUI(s.id);
-      });
-
-      const feedback = document.getElementById('presetFeedback');
-      feedback.textContent = `Kombi: ${preset.label}`;
-      feedback.classList.remove('opacity-0');
-      setTimeout(() => feedback.classList.add('opacity-0'), 2200);
-
-      updateMasterUI();
-      updateCountsAndStatus();
-      showToast(`Kombi „${preset.label}“ wird eingefadet`);
-    }
-
-    // =========================================================================
-    // 5. Sleep-Timer
-    // =========================================================================
-    function setSleepTimer(minutes) {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
-      state.timerMinutes = minutes;
-      state.isTimerFading = false;
-      document.getElementById('timerFadeBadge').classList.add('hidden');
-
-      document.querySelectorAll('.timer-btn').forEach((btn) => {
-        const val = Number(btn.dataset.timer);
-        const active = val === minutes;
-        btn.className = active
-          ? 'timer-btn rounded-xl border border-indigo-400/60 bg-indigo-500/25 py-2.5 text-xs font-semibold text-indigo-200 transition active:scale-95'
-          : 'timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700';
-      });
-
-      if (minutes <= 0) {
-        state.timerEndEpoch = null;
-        document.getElementById('timerCountdown').textContent = 'Aus';
-        document.getElementById('timerCountdown').className = 'font-mono text-sm font-semibold tabular-nums text-slate-400';
-        return;
+        updateStatusPill();
       }
 
-      const totalMs = minutes * 60 * 1000;
-      state.timerTotalMs = totalMs;
-      state.timerEndEpoch = Date.now() + totalMs;
-      // Fade-Dauer: bei 15m -> 2 Minuten, sonst 3 Minuten (bzw. 15s falls < 1m)
-      state.timerFadeDurationMs = minutes >= 30 ? 3 * 60 * 1000 : (minutes >= 15 ? 2 * 60 * 1000 : 15000);
+      function applyPreset(key) {
+        var preset = PRESETS[key];
+        if (!preset) return;
+        var c = unlockAudio();
+        if (!c) return;
 
-      if (!state.isPlaying) {
-        masterPlay(FADE_IN_SEC);
-      }
+        state.isPlaying = true;
+        state.timerFading = false;
+        rampGain(masterGain.gain, state.masterVolume, 1.2);
 
-      updateTimerTick();
-      state.timerInterval = setInterval(updateTimerTick, 500);
-      showToast(`Sleep-Timer auf ${minutes} Min. gestellt`);
-    }
-
-    function updateTimerTick() {
-      if (!state.timerEndEpoch) return;
-      const remainingMs = Math.max(0, state.timerEndEpoch - Date.now());
-
-      const totalSec = Math.ceil(remainingMs / 1000);
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      const countdownEl = document.getElementById('timerCountdown');
-      countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      countdownEl.className = 'font-mono text-sm font-semibold tabular-nums text-indigo-300';
-
-      // Automatisches Fade-Out im letzten Abschnitt
-      if (remainingMs > 0 && remainingMs <= state.timerFadeDurationMs && audioCtx && masterGain) {
-        if (!state.isTimerFading) {
-          state.isTimerFading = true;
-          document.getElementById('timerFadeBadge').classList.remove('hidden');
-          const fadeSec = Math.max(1, remainingMs / 1000);
-          rampParam(masterGain.gain, 0.0001, fadeSec);
+        for (var i = 0; i < SOUNDS.length; i++) {
+          var sid = SOUNDS[i].id;
+          var vol = preset.vols[sid] || 0;
+          var st = state.sounds[sid];
+          st.enabled = vol > 0;
+          if (vol > 0) st.volume = vol;
+          rampGain(st.gainNode.gain, vol > 0 ? vol : 0.0001, 2.2);
+          syncSoundCard(sid);
         }
+
+        var btns = document.querySelectorAll('.preset-btn');
+        for (var b = 0; b < btns.length; b++) {
+          btns[b].classList.toggle('active', btns[b].getAttribute('data-preset') === key);
+        }
+
+        syncMasterUI();
+        showToast('Preset „' + preset.label + '“ fadet ein');
       }
 
-      if (remainingMs <= 0) {
+      // =====================================================================
+      // 5. Sleep-Timer
+      // =====================================================================
+      function setTimer(minutes) {
         clearInterval(state.timerInterval);
         state.timerInterval = null;
-        state.timerEndEpoch = null;
-        state.timerMinutes = 0;
-        state.isTimerFading = false;
-        document.getElementById('timerFadeBadge').classList.add('hidden');
-        document.getElementById('timerCountdown').textContent = 'Beendet';
-        document.querySelectorAll('.timer-btn').forEach((btn) => {
-          const isOff = Number(btn.dataset.timer) === 0;
-          btn.className = isOff
-            ? 'timer-btn rounded-xl border border-indigo-400/60 bg-indigo-500/25 py-2.5 text-xs font-semibold text-indigo-200 transition active:scale-95'
-            : 'timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700';
-        });
-        masterPause(0.4, true);
-        showToast('Sleep-Timer beendet — gute Nacht');
+        state.timerMinutes = minutes;
+        state.timerFading = false;
+
+        var btns = document.querySelectorAll('.timer-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var val = parseInt(btns[i].getAttribute('data-timer'), 10);
+          btns[i].classList.toggle('active', val === minutes);
+        }
+
+        if (!minutes) {
+          state.timerEndEpoch = null;
+          document.getElementById('timerDisplay').textContent = 'Aus';
+          document.getElementById('timerHint').textContent = 'Sanftes Ausblenden am Ende des Timers';
+          return;
+        }
+
+        var totalMs = minutes * 60 * 1000;
+        state.timerEndEpoch = Date.now() + totalMs;
+        state.timerFadeMs = Math.min(180000, Math.max(15000, Math.floor(totalMs * 0.2)));
+
+        if (!state.isPlaying) {
+          startMaster();
+        }
+
+        tickTimer();
+        state.timerInterval = setInterval(tickTimer, 500);
+        showToast('Sleep-Timer: ' + minutes + ' Min.');
       }
-    }
 
-    // =========================================================================
-    // 6. UI-Rendering & Events
-    // =========================================================================
-    function renderSoundCards() {
-      const container = document.getElementById('soundCardsContainer');
-      container.innerHTML = '';
+      function tickTimer() {
+        if (!state.timerEndEpoch) return;
+        var rem = Math.max(0, state.timerEndEpoch - Date.now());
+        var sec = Math.ceil(rem / 1000);
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        document.getElementById('timerDisplay').textContent =
+          (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
 
-      SOUNDS.forEach((s) => {
-        const st = state.sounds[s.id];
-        const pct = Math.round(st.volume * 100);
+        if (rem > 0 && rem <= state.timerFadeMs && !state.timerFading && ctx && masterGain) {
+          state.timerFading = true;
+          document.getElementById('timerHint').textContent = 'Blendet jetzt sanft aus…';
+          rampGain(masterGain.gain, 0.0001, Math.max(1, rem / 1000));
+        }
 
-        const card = document.createElement('div');
-        card.id = `card-${s.id}`;
-        card.className = 'rounded-3xl border border-slate-800/90 bg-surface p-4 transition-colors';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-3">
-            <button
-              type="button"
-              data-toggle="${s.id}"
-              aria-pressed="false"
-              class="flex min-w-0 flex-1 items-center gap-3.5 text-left active:opacity-80"
-            >
-              <div
-                id="iconBox-${s.id}"
-                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated text-2xl transition"
-              >
-                ${s.icon}
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <span class="truncate text-sm font-semibold text-white">${s.name}</span>
-                  <span id="fadeBadge-${s.id}" class="hidden rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-300 fade-indicator"></span>
-                </div>
-                <p class="truncate text-xs text-slate-400">${s.subtitle}</p>
-              </div>
-            </button>
+        if (rem <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          state.timerEndEpoch = null;
+          state.timerMinutes = 0;
+          state.timerFading = false;
+          document.getElementById('timerDisplay').textContent = 'Beendet';
+          document.getElementById('timerHint').textContent = 'Gute Nacht';
+          stopMaster(0.5);
+          var btns = document.querySelectorAll('.timer-btn');
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.toggle('active', btns[i].getAttribute('data-timer') === '0');
+          }
+        }
+      }
 
-            <button
-              type="button"
-              data-toggle="${s.id}"
-              class="rounded-xl border border-slate-700/80 bg-surfaceElevated px-3.5 py-2 text-xs font-semibold text-slate-300 transition active:scale-95"
-              id="toggleBtn-${s.id}"
-            >
-              Aus
-            </button>
-          </div>
+      // =====================================================================
+      // 6. UI-Aufbau & Synchronisation
+      // =====================================================================
+      function renderSounds() {
+        var container = document.getElementById('soundsContainer');
+        container.innerHTML = '';
 
-          <div class="mt-3 flex items-center gap-3">
-            <input
-              id="slider-${s.id}"
-              type="range"
-              min="0"
-              max="100"
-              value="${pct}"
-              aria-label="Lautstärke ${s.name}"
-              class="sound-slider flex-1"
-              style="--slider-fill: ${s.color}; --slider-pct: ${pct}%;"
-            />
-            <span id="volLabel-${s.id}" class="w-10 text-right text-xs font-semibold tabular-nums text-slate-400">${pct}%</span>
-          </div>
-        `;
+        for (var i = 0; i < SOUNDS.length; i++) {
+          var s = SOUNDS[i];
+          var st = state.sounds[s.id];
+          var pct = Math.round(st.volume * 100);
 
-        container.appendChild(card);
+          var card = document.createElement('div');
+          card.className = 'sound-card';
+          card.id = 'card-' + s.id;
+          card.innerHTML =
+            '<div class="sound-head">' +
+              '<div class="sound-info">' +
+                '<div class="sound-emoji">' + s.emoji + '</div>' +
+                '<div>' +
+                  '<div class="sound-name">' + s.name + '</div>' +
+                  '<div class="sound-desc">' + s.desc + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="toggle-btn" id="toggle-' + s.id + '" data-id="' + s.id + '">Aus</button>' +
+            '</div>' +
+            '<div class="sound-controls">' +
+              '<input type="range" class="slider" id="slider-' + s.id + '" data-id="' + s.id + '" min="0" max="100" value="' + pct + '" />' +
+              '<span class="mono-val" id="val-' + s.id + '">' + pct + '%</span>' +
+              '<div class="fade-row">' +
+                '<label for="fade-' + s.id + '">Fade-Dauer</label>' +
+                '<select class="fade-select" id="fade-' + s.id + '" data-id="' + s.id + '">' +
+                  '<option value="1">1s</option>' +
+                  '<option value="2">2s</option>' +
+                  '<option value="3">3s</option>' +
+                  '<option value="5">5s</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>';
 
-        const slider = card.querySelector(`#slider-${s.id}`);
-        slider.addEventListener('input', (e) => {
-          const val = Number(e.target.value);
-          const vol01 = val / 100;
-          setSoundVolume(s.id, vol01);
-          slider.style.setProperty('--slider-pct', `${val}%`);
-          document.getElementById(`volLabel-${s.id}`).textContent = `${val}%`;
+          container.appendChild(card);
 
-          // Beim Hochziehen eines inaktiven Sounds sanft aktivieren
-          if (val > 0 && !state.sounds[s.id].enabled && state.isPlaying) {
-            setSoundEnabled(s.id, true, 1.2);
+          var sel = document.getElementById('fade-' + s.id);
+          sel.value = String(Math.round(st.fadeSec));
+        }
+
+        container.addEventListener('click', function (e) {
+          var target = e.target;
+          while (target && target !== container && !target.getAttribute('data-id')) {
+            target = target.parentNode;
+          }
+          if (target && target.className && target.className.indexOf('toggle-btn') !== -1) {
+            toggleSound(target.getAttribute('data-id'));
           }
         });
-      });
 
-      container.querySelectorAll('[data-toggle]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.toggle;
-          const next = !state.sounds[id].enabled;
-          setSoundEnabled(id, next, FADE_IN_SEC);
-          if (next && !state.isPlaying) {
-            masterPlay(FADE_IN_SEC);
+        container.addEventListener('input', function (e) {
+          var target = e.target;
+          if (!target || target.type !== 'range') return;
+          var sid = target.getAttribute('data-id');
+          var val = parseInt(target.value, 10) / 100;
+          state.sounds[sid].volume = val;
+          document.getElementById('val-' + sid).textContent = Math.round(val * 100) + '%';
+          if (ctx && state.sounds[sid].gainNode && state.sounds[sid].enabled && !state.timerFading) {
+            state.sounds[sid].gainNode.gain.setTargetAtTime(Math.max(0.0001, val), ctx.currentTime, 0.05);
           }
         });
+
+        container.addEventListener('change', function (e) {
+          var target = e.target;
+          if (!target || target.tagName !== 'SELECT') return;
+          var sid = target.getAttribute('data-id');
+          state.sounds[sid].fadeSec = parseFloat(target.value) || 2.5;
+          showToast('Fade-Dauer: ' + state.sounds[sid].fadeSec + 's');
+        });
+      }
+
+      function syncSoundCard(id) {
+        var st = state.sounds[id];
+        var card = document.getElementById('card-' + id);
+        var btn = document.getElementById('toggle-' + id);
+        if (!card || !btn) return;
+        card.className = st.enabled ? 'sound-card active' : 'sound-card';
+        btn.className = st.enabled ? 'toggle-btn on' : 'toggle-btn';
+        btn.textContent = st.enabled ? 'An' : 'Aus';
+      }
+
+      function syncMasterUI() {
+        var btn = document.getElementById('masterBtn');
+        btn.textContent = state.isPlaying ? 'Pause' : 'Play';
+        btn.className = state.isPlaying ? 'btn btn-primary playing' : 'btn btn-primary';
+        btn.setAttribute('aria-pressed', state.isPlaying ? 'true' : 'false');
+
+        var count = 0;
+        for (var i = 0; i < SOUNDS.length; i++) {
+          if (state.sounds[SOUNDS[i].id].enabled) count++;
+        }
+        document.getElementById('activeSummary').textContent = count + ' Sounds aktiv';
+      }
+
+      function updateStatusPill() {
+        var dot = document.getElementById('statusDot');
+        var txt = document.getElementById('statusText');
+        if (!ctx) {
+          dot.className = 'dot';
+          txt.textContent = 'init (0 Hz)';
+          return;
+        }
+        var st = ctx.state || 'unknown';
+        var sr = ctx.sampleRate || 0;
+        txt.textContent = st + ' (' + sr + ' Hz)';
+        if (st === 'running') {
+          dot.className = 'dot running';
+        } else if (st === 'suspended') {
+          dot.className = 'dot suspended';
+        } else {
+          dot.className = 'dot';
+        }
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast show';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.className = 'toast';
+        }, 2000);
+      }
+
+      // =====================================================================
+      // 7. Initialisierung & Event-Listener
+      // =====================================================================
+      renderSounds();
+      syncMasterUI();
+      updateStatusPill();
+
+      document.getElementById('testToneBtn').addEventListener('click', playTestTone);
+
+      document.getElementById('masterBtn').addEventListener('click', function () {
+        if (state.isPlaying) stopMaster(2.0);
+        else startMaster();
       });
-    }
 
-    function updateSoundCardUI(id) {
-      const s = SOUNDS.find((item) => item.id === id);
-      const st = state.sounds[id];
-      if (!s || !st) return;
+      document.getElementById('stopAllBtn').addEventListener('click', function () {
+        for (var i = 0; i < SOUNDS.length; i++) {
+          var sid = SOUNDS[i].id;
+          state.sounds[sid].enabled = false;
+          syncSoundCard(sid);
+          if (ctx && state.sounds[sid].gainNode) {
+            rampGain(state.sounds[sid].gainNode.gain, 0.0001, state.sounds[sid].fadeSec);
+          }
+        }
+        stopMaster(2.0);
+      });
 
-      const card = document.getElementById(`card-${id}`);
-      const btn = document.getElementById(`toggleBtn-${id}`);
-      const iconBox = document.getElementById(`iconBox-${id}`);
-      const volLabel = document.getElementById(`volLabel-${id}`);
-
-      if (st.enabled) {
-        card.className = 'rounded-3xl border border-sky-500/40 bg-surface p-4 transition-colors shadow-lg shadow-black/25';
-        btn.textContent = 'An';
-        btn.className = 'rounded-xl border border-sky-400/60 bg-sky-500/20 px-3.5 py-2 text-xs font-semibold text-sky-200 transition active:scale-95';
-        iconBox.style.borderColor = `${s.color}66`;
-        iconBox.style.backgroundColor = `${s.color}1f`;
-        volLabel.className = 'w-10 text-right text-xs font-semibold tabular-nums text-sky-300';
-      } else {
-        card.className = 'rounded-3xl border border-slate-800/90 bg-surface p-4 transition-colors';
-        btn.textContent = 'Aus';
-        btn.className = 'rounded-xl border border-slate-700/80 bg-surfaceElevated px-3.5 py-2 text-xs font-semibold text-slate-300 transition active:scale-95';
-        iconBox.style.borderColor = '';
-        iconBox.style.backgroundColor = '';
-        volLabel.className = 'w-10 text-right text-xs font-semibold tabular-nums text-slate-400';
-      }
-    }
-
-    function updateMasterUI() {
-      const btn = document.getElementById('masterPlayBtn');
-      const playIcon = document.getElementById('playIcon');
-      const pauseIcon = document.getElementById('pauseIcon');
-      const dot = document.getElementById('statusDot');
-      const text = document.getElementById('statusText');
-
-      btn.setAttribute('aria-pressed', String(state.isPlaying));
-      if (state.isPlaying) {
-        playIcon.classList.add('hidden');
-        pauseIcon.classList.remove('hidden');
-        btn.className = 'flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-400/25 transition active:scale-95 hover:bg-emerald-300';
-        dot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
-        text.textContent = 'Läuft';
-      } else {
-        playIcon.classList.remove('hidden');
-        pauseIcon.classList.add('hidden');
-        btn.className = 'flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25 transition active:scale-95 hover:bg-sky-400';
-        dot.className = 'h-2 w-2 rounded-full bg-slate-500';
-        text.textContent = 'Pause';
-      }
-    }
-
-    function updateCountsAndStatus() {
-      const active = SOUNDS.filter((s) => state.sounds[s.id].enabled).length;
-      document.getElementById('activeCountLabel').textContent = `${active} aktiv`;
-    }
-
-    let toastTimeout = null;
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'translate-y-6');
-      el.classList.add('opacity-100', 'translate-y-0');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        el.classList.remove('opacity-100', 'translate-y-0');
-        el.classList.add('opacity-0', 'translate-y-6');
-      }, 2200);
-    }
-
-    // =========================================================================
-    // 7. Initialisierung & Event-Listener
-    // =========================================================================
-    renderSoundCards();
-    updateMasterUI();
-    updateCountsAndStatus();
-
-    document.getElementById('masterPlayBtn').addEventListener('click', () => {
-      if (state.isPlaying) {
-        masterPause(FADE_OUT_SEC);
-      } else {
-        masterPlay(FADE_IN_SEC);
-      }
-    });
-
-    const masterSlider = document.getElementById('masterVolumeSlider');
-    masterSlider.addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      state.masterVolume = val / 100;
-      masterSlider.style.setProperty('--slider-pct', `${val}%`);
-      document.getElementById('masterVolumeValue').textContent = `${val}%`;
-      if (audioCtx && masterGain && state.isPlaying && !state.isTimerFading) {
-        masterGain.gain.setTargetAtTime(Math.max(0.0001, state.masterVolume), audioCtx.currentTime, 0.05);
-      }
-    });
-
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
-    });
-
-    document.querySelectorAll('.timer-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setSleepTimer(Number(btn.dataset.timer)));
-    });
-
-    document.getElementById('fadeAllOutBtn').addEventListener('click', () => {
-      SOUNDS.forEach((s) => {
-        if (state.sounds[s.id].enabled) {
-          setSoundEnabled(s.id, false, FADE_OUT_SEC);
+      document.getElementById('masterSlider').addEventListener('input', function (e) {
+        var val = parseInt(e.target.value, 10) / 100;
+        state.masterVolume = val;
+        document.getElementById('masterVal').textContent = Math.round(val * 100) + '%';
+        if (ctx && masterGain && state.isPlaying && !state.timerFading) {
+          masterGain.gain.setTargetAtTime(Math.max(0.0001, val), ctx.currentTime, 0.05);
         }
       });
-      masterPause(FADE_OUT_SEC);
-    });
 
-    // iOS/Android Autoplay-Unlock bei erstem Tap auf die Seite
-    ['touchstart', 'pointerdown'].forEach((ev) => {
-      window.addEventListener(
-        ev,
-        () => {
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
+      var presetBtns = document.querySelectorAll('.preset-btn');
+      for (var p = 0; p < presetBtns.length; p++) {
+        presetBtns[p].addEventListener('click', function () {
+          applyPreset(this.getAttribute('data-preset'));
+        });
+      }
+
+      var timerBtns = document.querySelectorAll('.timer-btn');
+      for (var t = 0; t < timerBtns.length; t++) {
+        timerBtns[t].addEventListener('click', function () {
+          setTimer(parseInt(this.getAttribute('data-timer'), 10));
+        });
+      }
+
+      // iOS 12 Unlock bei touchstart / click / pointerdown
+      var unlockEvents = ['touchstart', 'click', 'pointerdown'];
+      for (var u = 0; u < unlockEvents.length; u++) {
+        window.addEventListener(unlockEvents[u], function () {
+          if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            ctx.resume().then(updateStatusPill).catch(function () {});
           }
-        },
-        { passive: true }
-      );
-    });
+        }, false);
+      }
+    })();
   </script>
 </body>
 </html>
