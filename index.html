@@ -2,2117 +2,1146 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" />
-  <title>Klangruhe – 100 Sounds, Klavier & Sleep-Timer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <title>Naturklänge — Sleep & Chill</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            oled: '#050811',
+            surface: '#0c1220',
+            surfaceElevated: '#131c31',
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    /* =========================================================================
-       Design Tokens & Editorial Dark Glass System (100% lokal / offline)
-       ========================================================================= */
-    :root {
-      --bg-base: #090d16;
-      --bg-surface: rgba(16, 23, 39, 0.78);
-      --bg-card: rgba(18, 26, 44, 0.72);
-      --bg-card-active: rgba(25, 35, 58, 0.88);
-      --bg-elev: #151f34;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-accent: rgba(230, 195, 140, 0.48);
-      --text-primary: #f4efe6;
-      --text-secondary: #9fb0c9;
-      --text-muted: #6c7d96;
-      --accent: #e6c38c;
-      --accent-strong: #f2d7ab;
-      --accent-ink: #090d16;
-      --danger: #f87171;
-      --radius-sm: 12px;
-      --radius-md: 18px;
-      --radius-lg: 24px;
-      --radius-pill: 999px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    /* OLED-freundliches Grundlayout & Touch-Optimierung */
     html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(ellipse 85% 45% at 50% -6%, rgba(230, 195, 140, 0.13), transparent 65%),
-        radial-gradient(ellipse 65% 40% at 88% 18%, rgba(120, 155, 215, 0.08), transparent 60%);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      line-height: 1.45;
-      overflow-x: hidden;
+      background-color: #050811;
+      color: #e6edf7;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
 
-    button, input, select {
-      font: inherit;
-      color: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: 0;
-      background: transparent;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 116px);
-    }
-
-    /* Floating Header */
-    .header {
-      position: sticky;
-      top: calc(var(--safe-top) + 8px);
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      padding-left: 4px;
-    }
-
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #475569;
-      flex-shrink: 0;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .status-dot.is-live {
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(230, 195, 140, 0.85);
-    }
-
-    .brand-title {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-
-    .brand-sub {
-      display: none;
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    @media (min-width: 600px) {
-      .brand-sub { display: inline; }
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .pill-btn {
-      min-height: 38px;
-      padding: 0 12px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.78rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background-color 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
-      white-space: nowrap;
-    }
-
-    .pill-btn:active { transform: scale(0.96); }
-    .pill-btn:hover { background: rgba(255, 255, 255, 0.1); }
-
-    .pill-btn.primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: transparent;
-      font-weight: 600;
-    }
-
-    .pill-btn.primary:hover { background: var(--accent-strong); }
-
-    .badge-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: var(--radius-pill);
-      background: rgba(230, 195, 140, 0.2);
-      color: var(--accent-strong);
-      font-size: 0.7rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Meta Zeile */
-    .meta-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 14px 4px 18px;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-    }
-
-    .meta-chip {
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.73rem;
-    }
-
-    .meta-chip.is-active {
-      border-color: var(--border-accent);
-      color: var(--accent-strong);
-    }
-
-    /* Sections */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 0 4px 10px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-    }
-
-    .link-btn {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      padding: 4px 8px;
-      border-radius: var(--radius-pill);
-    }
-
-    .link-btn:hover { color: var(--accent-strong); }
-
-    /* Presets */
-    .presets-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    @media (min-width: 680px) {
-      .presets-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    }
-
-    .preset-card {
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: border-color 0.18s ease, transform 0.12s ease, background-color 0.18s ease;
-    }
-
-    .preset-card:hover {
-      border-color: var(--border-accent);
-      background: var(--bg-card-active);
-    }
-
-    .preset-card:active { transform: scale(0.98); }
-
-    .preset-tag {
-      font-size: 0.66rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .preset-name {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    /* Category Chips */
-    .cats-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-
-    .cats-scroll::-webkit-scrollbar { display: none; }
-
-    .cat-chip {
-      flex-shrink: 0;
-      min-height: 36px;
-      padding: 0 14px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 500;
-      transition: all 0.16s ease;
-    }
-
-    .cat-chip.is-active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: transparent;
-      font-weight: 600;
-    }
-
-    /* Pill Search & Filters */
-    .search-shell {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 6px 5px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 10px;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 0;
-      height: 36px;
-      border: 0;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .search-input::placeholder { color: var(--text-muted); }
-
-    .filter-pill {
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: var(--radius-pill);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .filter-pill.is-active {
-      color: var(--accent-strong);
-      background: rgba(230, 195, 140, 0.14);
-      border-color: var(--border-accent);
-    }
-
-    .results-meta {
-      display: flex;
-      justify-content: space-between;
-      margin: 0 6px 14px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    /* Sound Cards Grid */
-    .sounds-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 640px) {
-      .sounds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    .sound-card {
-      padding: 14px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      transition: border-color 0.18s ease, background-color 0.18s ease;
-    }
-
-    .sound-card.is-active {
-      background: var(--bg-card-active);
-      border-color: var(--border-accent);
-    }
-
-    .sound-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .sound-info {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .sound-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      flex-shrink: 0;
-    }
-
-    .sound-name {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sound-desc {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sound-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .toggle-btn {
-      min-height: 34px;
-      padding: 0 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.74rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .toggle-btn.is-on {
-      background: rgba(230, 195, 140, 0.18);
-      color: var(--accent-strong);
-      border-color: var(--border-accent);
-    }
-
-    .toggle-btn.is-muted {
-      background: rgba(248, 113, 113, 0.16);
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.35);
-    }
-
-    .fav-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 1rem;
-      color: var(--text-muted);
-    }
-
-    .fav-btn.is-fav { color: var(--accent); }
-
-    /* Echte Range Sliders (touch-action: pan-y für flüssiges Scrollen) */
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    input[type="range"].kr-range {
+    /* Eigene, große Slider für einfache Handy-Bedienung */
+    input[type="range"].sound-slider {
       -webkit-appearance: none;
       appearance: none;
-      flex: 1;
-      height: 28px;
-      margin: 0;
+      width: 100%;
+      height: 36px; /* Großes Touch-Target */
       background: transparent;
       cursor: pointer;
-      touch-action: pan-y;
+      touch-action: none;
     }
 
-    input[type="range"].kr-range::-webkit-slider-runnable-track {
-      height: 6px;
-      border-radius: var(--radius-pill);
+    input[type="range"].sound-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
       background: linear-gradient(
         to right,
-        var(--accent) 0%,
-        var(--accent) var(--fill, 0%),
-        rgba(148, 163, 184, 0.22) var(--fill, 0%),
-        rgba(148, 163, 184, 0.22) 100%
+        var(--slider-fill, #38bdf8) 0%,
+        var(--slider-fill, #38bdf8) var(--slider-pct, 50%),
+        rgba(148, 163, 184, 0.18) var(--slider-pct, 50%),
+        rgba(148, 163, 184, 0.18) 100%
       );
     }
 
-    input[type="range"].kr-range::-webkit-slider-thumb {
+    input[type="range"].sound-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #f8fafc;
+      border: 3px solid var(--slider-fill, #38bdf8);
       margin-top: -8px;
-      border-radius: 50%;
-      background: #f8eedc;
-      border: 2px solid var(--bg-base);
-      box-shadow: 0 0 0 1.5px rgba(230, 195, 140, 0.8), 0 3px 10px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.12s ease;
     }
 
-    input[type="range"].kr-range::-moz-range-track {
-      height: 6px;
-      border-radius: var(--radius-pill);
-      background: rgba(148, 163, 184, 0.22);
+    input[type="range"].sound-slider:active::-webkit-slider-thumb {
+      transform: scale(1.18);
     }
 
-    input[type="range"].kr-range::-moz-range-progress {
-      height: 6px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
+    input[type="range"].sound-slider::-moz-range-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.18);
     }
 
-    input[type="range"].kr-range::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #f8eedc;
-      border: 2px solid var(--bg-base);
-      box-shadow: 0 0 0 1.5px rgba(230, 195, 140, 0.8), 0 3px 10px rgba(0, 0, 0, 0.55);
+    input[type="range"].sound-slider::-moz-range-progress {
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--slider-fill, #38bdf8);
     }
 
-    .vol-readout {
-      width: 42px;
-      text-align: right;
-      font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent-strong);
+    input[type="range"].sound-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #f8fafc;
+      border: 3px solid var(--slider-fill, #38bdf8);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
     }
 
-    /* Bottom Player Dock */
-    .dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 35;
-      padding: 0 12px calc(var(--safe-bottom) + 10px);
-      pointer-events: none;
+    /* Sanftes Pulsieren bei aktivem Fade */
+    @keyframes fadePulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
     }
-
-    .dock-inner {
-      pointer-events: auto;
-      max-width: 936px;
-      margin: 0 auto;
-      padding: 10px 14px 12px;
-      border-radius: var(--radius-lg);
-      background: rgba(12, 18, 32, 0.92);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    .fade-indicator {
+      animation: fadePulse 1.6s ease-in-out infinite;
     }
-
-    .timer-progress {
-      height: 3px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .timer-progress > span {
-      display: block;
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), #9fb4d8);
-      transition: width 0.5s linear;
-    }
-
-    .dock-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .play-circle {
-      width: 46px;
-      height: 46px;
-      border-radius: 16px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 1.05rem;
-      font-weight: 700;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .dock-main {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .dock-title-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 2px;
-    }
-
-    .dock-title {
-      font-size: 0.86rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dock-timer-pill {
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: rgba(230, 195, 140, 0.16);
-      color: var(--accent-strong);
-      font-size: 0.72rem;
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      background: rgba(2, 6, 14, 0.72);
-      backdrop-filter: blur(6px);
-      padding: 0;
-    }
-
-    .modal-backdrop.is-open { display: flex; }
-
-    @media (min-width: 600px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 20px;
-      }
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 520px;
-      max-height: 86vh;
-      display: flex;
-      flex-direction: column;
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      background: #101829;
-      border: 1px solid var(--border-subtle);
-      overflow: hidden;
-    }
-
-    @media (min-width: 600px) {
-      .modal-card { border-radius: var(--radius-lg); }
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .modal-head h3 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .close-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      font-size: 0.95rem;
-    }
-
-    .modal-body {
-      padding: 18px 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .timer-presets {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .timer-chip {
-      min-height: 44px;
-      border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    .timer-chip.is-selected {
-      border-color: var(--border-accent);
-      background: rgba(230, 195, 140, 0.16);
-      color: var(--accent-strong);
-    }
-
-    .field-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-    }
-
-    .field input, .field select {
-      width: 100%;
-      min-height: 42px;
-      padding: 0 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-base);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-block {
-      flex: 1;
-      min-height: 46px;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      font-size: 0.88rem;
-    }
-
-    .btn-danger {
-      min-height: 46px;
-      padding: 0 16px;
-      border-radius: var(--radius-sm);
-      background: rgba(248, 113, 113, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      font-weight: 600;
-      font-size: 0.85rem;
-    }
-
-    .countdown-box {
-      text-align: center;
-      padding: 8px 0;
-    }
-
-    .countdown-val {
-      font-size: 2.2rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent-strong);
-    }
-
-    .countdown-sub {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .mixer-item {
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-base);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .mixer-item-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      top: calc(var(--safe-top) + 68px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-8px);
-      z-index: 60;
-      padding: 8px 16px;
-      border-radius: var(--radius-pill);
-      background: #172238;
-      border: 1px solid var(--border-accent);
-      color: var(--accent-strong);
-      font-size: 0.8rem;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
-      white-space: nowrap;
-    }
-
-    .toast.is-visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .hidden { display: none !important; }
   </style>
 </head>
-<body>
-  <div class="app-shell">
-    <!-- Schlanker Floating Header -->
-    <header class="header" role="banner">
-      <div class="brand">
-        <span id="statusDot" class="status-dot" aria-hidden="true"></span>
-        <h1 class="brand-title">Klangruhe</h1>
-        <span id="statusLabel" class="brand-sub">Bereit · Offline</span>
-      </div>
+<body class="min-h-screen bg-oled text-slate-100 antialiased selection:bg-sky-500/30">
+  <!-- Haupt-Container (Mobile-First, kein horizontales Scrollen) -->
+  <div class="mx-auto flex min-h-screen max-w-xl flex-col px-4 pb-28 pt-5 sm:px-6">
 
-      <div class="header-actions">
-        <button id="btnOpenTimer" type="button" class="pill-btn" aria-label="Sleep-Timer öffnen">
-          <span>⏱</span>
-          <span id="headerTimerText">Timer</span>
-        </button>
-        <button id="btnOpenMix" type="button" class="pill-btn" aria-label="Aktive Layer öffnen">
-          <span>Mix</span>
-          <span id="headerMixBadge" class="badge-count">0</span>
-        </button>
-        <button id="btnHeaderPlay" type="button" class="pill-btn primary">Start</button>
+    <!-- Header -->
+    <header class="mb-5 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-white sm:text-2xl">Naturklänge</h1>
+        <p class="text-xs text-slate-400 sm:text-sm">Offline · Web Audio Synthese · Echtes Fading</p>
+      </div>
+      <div id="audioStatusBadge" class="flex items-center gap-2 rounded-full border border-slate-800 bg-surface px-3 py-1.5 text-xs font-medium text-slate-400">
+        <span id="statusDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+        <span id="statusText">Bereit</span>
       </div>
     </header>
 
-    <!-- Meta-Zeile -->
-    <div class="meta-bar">
-      <span>100 prozedurale Sounds · Lokale Synthese</span>
-      <button id="btnWakeLock" type="button" class="meta-chip">Display: Auto</button>
-    </div>
+    <!-- Master-Steuerung -->
+    <section aria-label="Master-Steuerung" class="mb-4 rounded-3xl border border-slate-800/90 bg-surface p-4 shadow-xl shadow-black/40 sm:p-5">
+      <div class="flex items-center gap-4">
+        <button
+          id="masterPlayBtn"
+          type="button"
+          aria-pressed="false"
+          class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25 transition active:scale-95 hover:bg-sky-400"
+        >
+          <!-- Play SVG -->
+          <svg id="playIcon" class="h-7 w-7 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
+          </svg>
+          <!-- Pause SVG -->
+          <svg id="pauseIcon" class="hidden h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4.75" width="4.2" height="14.5" rx="1.2" />
+            <rect x="13.8" y="4.75" width="4.2" height="14.5" rx="1.2" />
+          </svg>
+        </button>
 
-    <!-- Kuratierte Presets -->
-    <section aria-label="Presets">
-      <div class="section-head">
-        <h2 class="section-title">Presets</h2>
-        <button id="btnClearMix" type="button" class="link-btn">Mix leeren</button>
+        <div class="min-w-0 flex-1">
+          <div class="mb-1 flex items-center justify-between">
+            <label for="masterVolumeSlider" class="text-sm font-medium text-slate-200">Gesamtlautstärke</label>
+            <span id="masterVolumeValue" class="text-sm font-semibold tabular-nums text-sky-400">75%</span>
+          </div>
+          <input
+            id="masterVolumeSlider"
+            type="range"
+            min="0"
+            max="100"
+            value="75"
+            class="sound-slider"
+            style="--slider-fill: #38bdf8; --slider-pct: 75%;"
+          />
+          <div class="mt-0.5 flex items-center justify-between text-[11px] text-slate-400">
+            <span id="masterFadeLabel">Fade: 2,5s ein / 3,0s aus</span>
+            <span id="activeCountLabel">0 aktiv</span>
+          </div>
+        </div>
       </div>
-      <div id="presetsGrid" class="presets-grid"></div>
+
+      <!-- Kombi-Presets (Crossfade) -->
+      <div class="mt-4 border-t border-slate-800/80 pt-3.5">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Kombis (per Fade)</span>
+          <span id="presetFeedback" class="text-xs text-sky-400 opacity-0 transition-opacity"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            data-preset="rainNight"
+            class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated px-2 py-2.5 text-center transition active:scale-95 hover:border-sky-500/50"
+          >
+            <span class="text-lg leading-none">🌧️</span>
+            <span class="mt-1 text-xs font-medium text-slate-200">Regennacht</span>
+          </button>
+          <button
+            type="button"
+            data-preset="coast"
+            class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated px-2 py-2.5 text-center transition active:scale-95 hover:border-cyan-500/50"
+          >
+            <span class="text-lg leading-none">🌊</span>
+            <span class="mt-1 text-xs font-medium text-slate-200">Küste</span>
+          </button>
+          <button
+            type="button"
+            data-preset="forestFire"
+            class="preset-btn flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated px-2 py-2.5 text-center transition active:scale-95 hover:border-amber-500/50"
+          >
+            <span class="text-lg leading-none">🔥</span>
+            <span class="mt-1 text-xs font-medium text-slate-200">Waldfeuer</span>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <!-- Kategorie-Chips -->
-    <div id="categoryChips" class="cats-scroll" role="tablist" aria-label="Kategorien"></div>
-
-    <!-- Pill-Suchleiste & Filter -->
-    <div class="search-shell">
-      <span aria-hidden="true" style="color: var(--text-muted);">🔍</span>
-      <input id="searchInput" class="search-input" type="search" placeholder="Sound suchen… Regen, Klavier, Fokus" autocomplete="off" />
-      <button id="btnClearSearch" type="button" class="filter-pill hidden" aria-label="Suche löschen">✕</button>
-      <button id="btnFilterFav" type="button" class="filter-pill">★ Favoriten</button>
-      <button id="btnFilterActive" type="button" class="filter-pill">● Aktiv</button>
-    </div>
-
-    <div class="results-meta">
-      <span id="resultsCount">100 Sounds</span>
-      <span>Regler ziehen zum Mischen</span>
-    </div>
-
-    <!-- 100 Sound-Karten -->
-    <main id="soundsGrid" class="sounds-grid" aria-live="polite"></main>
-  </div>
-
-  <!-- Bottom Player Dock -->
-  <div class="dock" role="region" aria-label="Player-Steuerung">
-    <div class="dock-inner">
-      <div class="timer-progress"><span id="dockTimerBar"></span></div>
-      <div class="dock-row">
-        <button id="btnDockPlay" type="button" class="play-circle" aria-label="Wiedergabe starten oder pausieren">▶</button>
-        <div class="dock-main">
-          <div class="dock-title-line">
-            <span id="dockTitle" class="dock-title">Kein aktiver Mix</span>
-            <span id="dockTimerPill" class="dock-timer-pill hidden">00:00</span>
-          </div>
-          <div class="slider-row">
-            <span style="font-size: 0.72rem; color: var(--text-secondary);">Master</span>
-            <input id="masterSlider" type="range" min="0" max="100" value="80" class="kr-range" aria-label="Master-Lautstärke" />
-            <span id="masterReadout" class="vol-readout">80%</span>
-          </div>
+    <!-- Sleep-Timer -->
+    <section aria-label="Sleep-Timer" class="mb-4 rounded-3xl border border-slate-800/90 bg-surface p-4 shadow-lg shadow-black/30 sm:p-5">
+      <div class="mb-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🌙</span>
+          <h2 class="text-sm font-semibold text-slate-100">Sleep-Timer</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="timerFadeBadge" class="hidden rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300 fade-indicator">
+            Fadet aus…
+          </span>
+          <span id="timerCountdown" class="font-mono text-sm font-semibold tabular-nums text-slate-400">Aus</span>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Sleep-Timer Modal -->
-  <div id="timerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="timerModalTitle">Sleep-Timer</h3>
-        <button id="btnCloseTimer" type="button" class="close-btn" aria-label="Schließen">✕</button>
+      <div class="grid grid-cols-6 gap-1.5">
+        <button type="button" data-timer="0" class="timer-btn rounded-xl border border-indigo-400/60 bg-indigo-500/20 py-2.5 text-xs font-semibold text-indigo-200 transition active:scale-95">Aus</button>
+        <button type="button" data-timer="15" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">15m</button>
+        <button type="button" data-timer="30" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">30m</button>
+        <button type="button" data-timer="45" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">45m</button>
+        <button type="button" data-timer="60" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">60m</button>
+        <button type="button" data-timer="90" class="timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700">90m</button>
       </div>
-      <div class="modal-body">
-        <div class="countdown-box">
-          <div id="timerCountdown" class="countdown-val">30:00</div>
-          <div id="timerStatus" class="countdown-sub">Bereit · Sanftes Fade-Out</div>
-        </div>
+      <p id="timerHint" class="mt-2.5 text-[11px] text-slate-400">
+        Blendet in den letzten Minuten (bzw. letzten 15s bei kurzen Timern) sanft auf Stille ab.
+      </p>
+    </section>
 
-        <div class="timer-presets">
-          <button type="button" class="timer-chip" data-mins="15">15 Min</button>
-          <button type="button" class="timer-chip is-selected" data-mins="30">30 Min</button>
-          <button type="button" class="timer-chip" data-mins="45">45 Min</button>
-          <button type="button" class="timer-chip" data-mins="60">60 Min</button>
-          <button type="button" class="timer-chip" data-mins="90">90 Min</button>
-          <button type="button" class="timer-chip" data-mins="120">120 Min</button>
-        </div>
-
-        <div class="field-grid">
-          <div class="field">
-            <label for="customTimerMin">Eigene Minuten</label>
-            <input id="customTimerMin" type="number" min="1" max="480" value="30" />
-          </div>
-          <div class="field">
-            <label for="fadeOutSec">Fade-Out (Sek.)</label>
-            <select id="fadeOutSec">
-              <option value="15">15 Sek.</option>
-              <option value="30" selected>30 Sek.</option>
-              <option value="60">60 Sek.</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="modal-actions">
-          <button id="btnStartTimer" type="button" class="pill-btn primary btn-block">Timer starten</button>
-          <button id="btnPauseTimer" type="button" class="pill-btn hidden">Pause</button>
-          <button id="btnCancelTimer" type="button" class="btn-danger">Aus</button>
-        </div>
+    <!-- Naturgeräusche-Karten -->
+    <section aria-label="Naturgeräusche" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-semibold text-slate-300">Naturgeräusche</h2>
+        <button
+          id="fadeAllOutBtn"
+          type="button"
+          class="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 transition hover:bg-surface hover:text-slate-200 active:scale-95"
+        >
+          Alle ausfaden
+        </button>
       </div>
-    </div>
-  </div>
 
-  <!-- Aktiver Mix Modal -->
-  <div id="mixModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mixModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="mixModalTitle">Aktive Layer</h3>
-        <button id="btnCloseMix" type="button" class="close-btn" aria-label="Schließen">✕</button>
+      <div id="soundCardsContainer" class="grid grid-cols-1 gap-3">
+        <!-- Karten werden per JS gerendert -->
       </div>
-      <div id="mixModalBody" class="modal-body"></div>
-    </div>
-  </div>
+    </section>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <!-- Status-Toast (kein alert()) -->
+    <div
+      id="toastBanner"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-6 rounded-2xl border border-slate-700/80 bg-surfaceElevated/95 px-4 py-2.5 text-xs font-medium text-slate-100 opacity-0 shadow-2xl backdrop-blur transition-all duration-300"
+    ></div>
+  </div>
 
   <script>
-    (() => {
-      'use strict';
+    /**
+     * Naturklänge Sleep & Chill Web-App
+     * Synthetisiert 6 Naturgeräusche rein über die Web Audio API (offline, kein externes Audio).
+     * Nutzt AudioParam.setTargetAtTime / linearRampToValueAtTime für echtes, knacksfreies Fading.
+     */
 
-      const STORAGE_KEY = 'klangruhe_v2_state';
+    // =========================================================================
+    // 1. Sound-Definitionen & Presets
+    // =========================================================================
+    const SOUNDS = [
+      {
+        id: 'rain',
+        name: 'Regen',
+        subtitle: 'Sanfter Regen mit feinen Tropfen',
+        icon: '🌧️',
+        color: '#38bdf8',
+        defaultVolume: 0.65,
+      },
+      {
+        id: 'thunder',
+        name: 'Gewitter',
+        subtitle: 'Regen + tiefes Rollen & Donner',
+        icon: '⛈️',
+        color: '#818cf8',
+        defaultVolume: 0.55,
+      },
+      {
+        id: 'waves',
+        name: 'Meereswellen',
+        subtitle: 'Rhythmische Brandung mit Tiefpass',
+        icon: '🌊',
+        color: '#22d3ee',
+        defaultVolume: 0.70,
+      },
+      {
+        id: 'wind',
+        name: 'Wind im Wald',
+        subtitle: 'Sanftes Bandpass-Rauschen & LFO',
+        icon: '🍃',
+        color: '#34d399',
+        defaultVolume: 0.50,
+      },
+      {
+        id: 'campfire',
+        name: 'Lagerfeuer',
+        subtitle: 'Knisternde Impulse & warme Tiefe',
+        icon: '🔥',
+        color: '#fb923c',
+        defaultVolume: 0.60,
+      },
+      {
+        id: 'stream',
+        name: 'Bach / Fluss',
+        subtitle: 'Plätscherndes, moduliertes Wasser',
+        icon: '🏞️',
+        color: '#60a5fa',
+        defaultVolume: 0.55,
+      },
+    ];
 
-      const CATEGORIES = [
-        { id: 'all', label: 'Alle (100)' },
-        { id: 'focus', label: 'Fokus & Noise' },
-        { id: 'sleep', label: 'Sleep & Natur' },
-        { id: 'relax', label: 'Meditation' },
-        { id: 'piano', label: 'Klavier & Melodien' },
-        { id: 'cozy', label: 'Alltag & Cozy' },
-      ];
+    const PRESETS = {
+      rainNight: {
+        label: 'Regennacht',
+        volumes: { rain: 0.72, thunder: 0.45, waves: 0, wind: 0.15, campfire: 0, stream: 0 },
+      },
+      coast: {
+        label: 'Küste',
+        volumes: { rain: 0, thunder: 0, waves: 0.80, wind: 0.42, campfire: 0, stream: 0 },
+      },
+      forestFire: {
+        label: 'Waldfeuer',
+        volumes: { rain: 0, thunder: 0, waves: 0, wind: 0.35, campfire: 0.78, stream: 0.28 },
+      },
+    };
 
-      // Exakt 100 benannte Sounds (20 pro Kategorie)
-      const CATALOG_RAW = [
-        // Fokus & Noise (20)
-        ['s01','White Noise','focus','📻','Gleichmäßiges Breitbandrauschen','noise',{type:'white',filter:'lowpass',freq:9000,q:0.3}],
-        ['s02','Pink Noise','focus','🎚️','Ausgewogenes Rauschen für Lesen','noise',{type:'pink',filter:'lowpass',freq:4200,q:0.4}],
-        ['s03','Brown Noise','focus','🌊','Tiefes, warmes Rauschen','noise',{type:'brown',filter:'lowpass',freq:560,q:0.5}],
-        ['s04','Blue Noise','focus','🔷','Fein akzentuiertes Rauschen','noise',{type:'blue',filter:'highpass',freq:1200,q:0.5}],
-        ['s05','Violet Noise','focus','⚡','Helles Spektrum im oberen Bereich','noise',{type:'violet',filter:'highpass',freq:1900,q:0.4}],
-        ['s06','Grey Noise','focus','🪨','Psychoakustisch ausgeglichen','noise',{type:'pink',filter:'bandpass',freq:1200,q:0.3,lfo:0.06,depth:200}],
-        ['s07','Deep Drone','focus','🕳️','Sub-Drone auf 55 Hz','drone',{freq:55,detune:1.3,wave:'sine',filter:160}],
-        ['s08','Binaural Alpha','focus','🧠','10-Hz-Schwebung für Wachfokus','binaural',{base:180,beat:10}],
-        ['s09','Binaural Beta','focus','🎯','18-Hz-Schwebung für Arbeit','binaural',{base:210,beat:18}],
-        ['s10','Binaural Gamma','focus','✨','40-Hz-Schwebung für Klarheit','binaural',{base:240,beat:40}],
-        ['s11','Binaural Theta','focus','🌀','6-Hz-Schwebung für Ideen','binaural',{base:160,beat:6}],
-        ['s12','Binaural Delta','focus','💤','2,5-Hz-Schwebung für Ruhe','binaural',{base:130,beat:2.5}],
-        ['s13','Isochronic Fokus','focus','⏱️','Rhythmische Impulse bei 6,5 Hz','isochronic',{freq:220,rate:6.5}],
-        ['s14','Serverraum','focus','🖥️','Gleichmäßige Lüfter & Brummen','noise',{type:'brown',filter:'bandpass',freq:290,q:1.1,lfo:0.25,depth:30}],
-        ['s15','Standlüfter','focus','💨','Sanfter Luftstrom im Raum','noise',{type:'pink',filter:'lowpass',freq:720,q:0.8,lfo:1.0,depth:85}],
-        ['s16','Schreibmaschine','focus','⌨️','Rhythmische Tastenanschläge','pulse',{interval:420,freq:1400,decay:0.04,jitter:0.35}],
-        ['s17','Kaffeemühle','focus','🫘','Kurze Mahl-Impulse','pulse',{interval:3100,freq:920,decay:0.45,jitter:0.25}],
-        ['s18','Sekundentakt','focus','🕰️','Ruhiges Metronom-Ticken','pulse',{interval:1000,freq:2400,decay:0.025,jitter:0}],
-        ['s19','Netzbrummen','focus','🔌','Gedämpftes 60-Hz-Fundament','drone',{freq:60,detune:0.5,wave:'triangle',filter:140}],
-        ['s20','Studioraum-Luft','focus','🎙️','Sehr dezente Raumgrundlage','noise',{type:'pink',filter:'bandpass',freq:440,q:0.35}],
+    // Fade-Dauern (in Sekunden)
+    const FADE_IN_SEC = 2.5;
+    const FADE_OUT_SEC = 3.0;
+    const CROSSFADE_SEC = 2.4;
 
-        // Sleep & Natur (20)
-        ['s21','Regen am Fenster','sleep','🌧️','Gleichmäßiges Prasseln','noise',{type:'pink',filter:'bandpass',freq:1350,q:0.55,lfo:0.14,depth:220}],
-        ['s22','Dachregen','sleep','🏠','Dumpfes Trommeln auf Ziegeln','noise',{type:'brown',filter:'bandpass',freq:480,q:0.7,lfo:0.2,depth:110}],
-        ['s23','Blätterregen','sleep','🍂','Feines Tropfen im Laub','noise',{type:'pink',filter:'highpass',freq:1900,q:0.6,lfo:0.35,depth:360}],
-        ['s24','Fernes Gewitter','sleep','⛈️','Grollen am Horizont & Regen','thunder',{freq:115,chance:0.4}],
-        ['s25','Donnerrollen','sleep','🌩️','Tiefe Entladungen im Tal','thunder',{freq:85,chance:0.55}],
-        ['s26','Meeresbrandung','sleep','🏖️','Kraftvolle Wellen im Schlaf-Takt','noise',{type:'brown',filter:'lowpass',freq:420,q:0.6,lfo:0.11,depth:250}],
-        ['s27','Sanfte Wellen','sleep','🐚','Flaches Plätschern am Strand','noise',{type:'pink',filter:'lowpass',freq:620,q:0.45,lfo:0.08,depth:180}],
-        ['s28','Bachlauf','sleep','💧','Klares Wasser über Kiesel','noise',{type:'white',filter:'bandpass',freq:2100,q:1.1,lfo:0.45,depth:480}],
-        ['s29','Wasserfall','sleep','🏞️','Volles, rauschendes Fallen','noise',{type:'pink',filter:'lowpass',freq:1650,q:0.35,lfo:0.06,depth:140}],
-        ['s30','Wind in Wipfeln','sleep','🌲','Weiches Rauschen durch Bäume','noise',{type:'pink',filter:'bandpass',freq:580,q:1.6,lfo:0.08,depth:280}],
-        ['s31','Steppenwind','sleep','🌾','Trockenes, weites Wehen','noise',{type:'brown',filter:'bandpass',freq:360,q:1.3,lfo:0.05,depth:150}],
-        ['s32','Nachtgrille','sleep','🦗','Zirpen in lauen Nächten','pulse',{interval:850,freq:4100,decay:0.07,jitter:0.2}],
-        ['s33','Teichfrösche','sleep','🐸','Tiefe Quak-Impulse','pulse',{interval:2400,freq:210,decay:0.22,jitter:0.4}],
-        ['s34','Ferne Eule','sleep','🦉','Sanftes Rufen in der Nacht','pulse',{interval:6400,freq:520,decay:0.5,jitter:0.2}],
-        ['s35','Morgenvögel','sleep','🐦','Zarte Rufe zum Sonnenaufgang','birds',{minFreq:2100,span:1400,interval:1800}],
-        ['s36','Walgesang','sleep','🐋','Weite, gleitende Bögen','whale',{freq:155,interval:6800}],
-        ['s37','Eisknistern','sleep','🧊','Kristalline Polar-Impulse','pulse',{interval:2900,freq:3200,decay:0.06,jitter:0.5}],
-        ['s38','Monsun-Schauer','sleep','☔','Dichter Dauerregen','noise',{type:'pink',filter:'lowpass',freq:1950,q:0.3,lfo:0.18,depth:240}],
-        ['s39','Schneefall','sleep','❄️','Wattierte Stille','noise',{type:'brown',filter:'lowpass',freq:240,q:0.4}],
-        ['s40','Dschungel-Abend','sleep','🌴','Feuchte Luft & Rufe','birds',{minFreq:1300,span:1200,interval:2300}],
+    // =========================================================================
+    // 2. App-Zustand
+    // =========================================================================
+    const state = {
+      isPlaying: false,
+      masterVolume: 0.75,
+      sounds: {}, // id -> { enabled, volume, gainNode, isFading, fadeTimer }
+      timerMinutes: 0,
+      timerEndEpoch: null,
+      timerTotalMs: 0,
+      timerFadeDurationMs: 0,
+      timerInterval: null,
+      isTimerFading: false,
+    };
 
-        // Meditation (20)
-        ['s41','Klangschale C','relax','🪷','Grundton C3 mit Obertönen','bowl',{root:130.81}],
-        ['s42','Klangschale D','relax','🪷','Warme Resonanz in D3','bowl',{root:146.83}],
-        ['s43','Klangschale E','relax','🪷','Klare Schwingung in E3','bowl',{root:164.81}],
-        ['s44','Klangschale F','relax','🪷','Weicher Herzton in F3','bowl',{root:174.61}],
-        ['s45','Klangschale G','relax','🪷','Offener Klang in G3','bowl',{root:196.0}],
-        ['s46','Klangschale A','relax','🪷','Meditationston in A3','bowl',{root:220.0}],
-        ['s47','Klangschale H','relax','🪷','Feiner Abschluss in H3','bowl',{root:246.94}],
-        ['s48','Tibetische Glocken','relax','🔔','Metallische Obertöne','bell',{base:880,interval:3400}],
-        ['s49','Bambus-Windspiel','relax','🎋','Hohle Holz-Akkorde','bell',{base:520,interval:2400}],
-        ['s50','Bronze-Gong','relax','🥁','Langsam anschwellender Gong','bowl',{root:98.0}],
-        ['s51','Monochord','relax','🎸','Obertonreicher Saitenteppich','drone',{freq:110,detune:3.2,wave:'sawtooth',filter:420}],
-        ['s52','Om-Drone','relax','🕉️','Meditatives C#-Fundament','drone',{freq:138.59,detune:1.8,wave:'triangle',filter:360}],
-        ['s53','Atem-Pulse','relax','🌬️','Ruhiger Atem-Rhythmus','breath',{cycle:12000}],
-        ['s54','Herzschlag','relax','💓','Lub-Dub bei 58 BPM','heartbeat',{bpm:58}],
-        ['s55','Sanduhr','relax','⏳','Feines Rieseln','noise',{type:'white',filter:'bandpass',freq:3400,q:0.7,lfo:0.3,depth:450}],
-        ['s56','Kristall-Pad','relax','💎','Schwebende Flächen','pad',{notes:[261.63,392.0,523.25]}],
-        ['s57','Sphären-Chor','relax','🌌','Weiche Sinus-Harmonien','pad',{notes:[196.0,293.66,440.0]}],
-        ['s58','Tempel-Glocke','relax','⛩️','Tiefe, lange Glocke','bell',{base:330,interval:5000}],
-        ['s59','Zen-Tropfen','relax','🪨','Einzelne Wassertropfen','pulse',{interval:3600,freq:1650,decay:0.14,jitter:0.3}],
-        ['s60','528-Hz-Ton','relax','✨','Reiner 528-Hz-Klang','drone',{freq:528,detune:0.6,wave:'sine',filter:1200}],
-
-        // Klavier & Melodien (20)
-        ['s61','Klavier C-Dur','piano','🎹','Ruhige C-Dur-Voicings','piano',{scale:[261.63,293.66,329.63,392.0,440.0,523.25],tempo:1550,vel:0.15}],
-        ['s62','Mondschein-Arpeggio','piano','🌙','Fließende Cis-Moll-Figuren','piano',{scale:[277.18,329.63,415.3,554.37,659.25],tempo:1080,vel:0.13}],
-        ['s63','Regen-Klavier','piano','🎼','Melancholische Einzeltöne','piano',{scale:[196.0,233.08,293.66,349.23,392.0],tempo:1900,vel:0.13}],
-        ['s64','Nocturne in A-Moll','piano','🕯️','Spätabendliche Akkorde','piano',{scale:[220.0,261.63,329.63,392.0,440.0],tempo:1650,vel:0.14}],
-        ['s65','Minimal-Akkorde','piano','⬜','Reduzierte Wiederholungen','piano',{scale:[293.66,369.99,440.0,587.33],tempo:1800,vel:0.12}],
-        ['s66','Rhodes-Pad','piano','🎛️','Warmes E-Piano','pad',{notes:[220.0,261.63,329.63,392.0]}],
-        ['s67','Celesta','piano','🌟','Gläserne Oberton-Noten','piano',{scale:[523.25,587.33,659.25,783.99,880.0],tempo:1300,vel:0.1}],
-        ['s68','Spieluhr','piano','🧸','Mechanische Melodie','piano',{scale:[523.25,659.25,783.99,1046.5],tempo:940,vel:0.09}],
-        ['s69','Sanfte Harfe','piano','🎻','Gezupfte F-Dur-Akkorde','piano',{scale:[174.61,220.0,261.63,349.23,440.0,523.25],tempo:1150,vel:0.13}],
-        ['s70','Musikbox','piano','🎁','Nostalgische Drehorgel','piano',{scale:[392.0,440.0,493.88,587.33,659.25],tempo:1180,vel:0.1}],
-        ['s71','Morgentau-Klavier','piano','🌅','Offene G-Dur-Klänge','piano',{scale:[196.0,246.94,293.66,392.0,493.88],tempo:1450,vel:0.14}],
-        ['s72','Dämmerungs-Walzer','piano','🩰','Schwebende 3/4-Impulse','piano',{scale:[220.0,277.18,329.63,415.3,493.88],tempo:1020,vel:0.13}],
-        ['s73','Nordic Piano','piano','🏔️','Kühle Quarten & Quinten','piano',{scale:[146.83,220.0,293.66,329.63,440.0],tempo:2100,vel:0.13}],
-        ['s74','Lo-Fi Piano','piano','📼','Gedämpfte Akkorde','piano',{scale:[233.08,293.66,349.23,440.0,466.16],tempo:1380,vel:0.13}],
-        ['s75','Konzertsaal-Bass','piano','🏛️','Langsam ausklingende Töne','piano',{scale:[130.81,196.0,261.63,329.63],tempo:2350,vel:0.15}],
-        ['s76','Schlaflied-Klavier','piano','🛌','Sehr ruhige Schritte','piano',{scale:[261.63,329.63,392.0,440.0],tempo:1750,vel:0.12}],
-        ['s77','Glass-Arpeggio','piano','🥂','Minimalistische Puls-Töne','piano',{scale:[440.0,554.37,659.25,880.0],tempo:820,vel:0.08}],
-        ['s78','Herbst-Ballade','piano','🍁','Warme D-Moll-Nuancen','piano',{scale:[146.83,220.0,261.63,349.23,440.0],tempo:1620,vel:0.13}],
-        ['s79','Sterne-Klavier','piano','🌠','Hohe Lichtpunkte','piano',{scale:[587.33,659.25,783.99,987.77],tempo:2200,vel:0.09}],
-        ['s80','Abend-Epilog','piano','🕊️','Ruhiger Ausklang in Es','piano',{scale:[155.56,233.08,311.13,392.0,466.16],tempo:2000,vel:0.13}],
-
-        // Alltag & Cozy (20)
-        ['s81','Lagerfeuer','cozy','🔥','Warme Glut & Knistern','campfire',{freq:240}],
-        ['s82','Kaminfeuer','cozy','🧱','Tiefes Holzfeuer','campfire',{freq:185}],
-        ['s83','Kerzen-Knistern','cozy','🕯️','Feines Docht-Rauschen','pulse',{interval:900,freq:3800,decay:0.03,jitter:0.45}],
-        ['s84','Zugfahrt','cozy','🚆','Gleichmäßiges Gleisrollen','train',{rate:620,freq:340}],
-        ['s85','Nachtzug','cozy','🚄','Gedämpftes Rollen','train',{rate:840,freq:220}],
-        ['s86','Café-Murmeln','cozy','☕','Sanftes Raumrauschen','noise',{type:'pink',filter:'bandpass',freq:680,q:0.8,lfo:0.23,depth:170}],
-        ['s87','Bibliothek','cozy','📚','Ruhiger Lesesaal','noise',{type:'pink',filter:'lowpass',freq:920,q:0.35,lfo:0.09,depth:80}],
-        ['s88','Unterwasser','cozy','🫧','Gedämpfte Tiefen','noise',{type:'brown',filter:'lowpass',freq:210,q:1.2,lfo:0.15,depth:70}],
-        ['s89','Flugzeugkabine','cozy','✈️','Konstantes Turbinenrauschen','noise',{type:'brown',filter:'lowpass',freq:460,q:0.4}],
-        ['s90','Waschmaschine','cozy','🧺','Rhythmischer Loop','noise',{type:'brown',filter:'bandpass',freq:310,q:0.9,lfo:0.38,depth:110}],
-        ['s91','Kühlschrank','cozy','🧊','Sanftes Nacht-Summen','drone',{freq:120,detune:0.8,wave:'sine',filter:220}],
-        ['s92','Aquarium','cozy','🐠','Leichtes Blubbern','pulse',{interval:1350,freq:720,decay:0.12,jitter:0.4}],
-        ['s93','Vinyl-Knacken','cozy','💿','Feines Plattenrauschen','campfire',{freq:520}],
-        ['s94','Bäckerei-Morgen','cozy','🥐','Warmer Raumton','noise',{type:'pink',filter:'bandpass',freq:540,q:0.6,lfo:0.19,depth:120}],
-        ['s95','Gewächshaus','cozy','🌿','Feuchtes Tropfen & Luftzug','noise',{type:'pink',filter:'bandpass',freq:1120,q:0.7,lfo:0.27,depth:220}],
-        ['s96','Hängematte','cozy','🌴','Leichtes Schaukeln','noise',{type:'brown',filter:'lowpass',freq:490,q:0.5,lfo:0.12,depth:160}],
-        ['s97','Kino-Foyer','cozy','🎟️','Gedämpfter Raumteppich','noise',{type:'pink',filter:'lowpass',freq:580,q:0.4}],
-        ['s98','Fähre auf See','cozy','⛴️','Diesel-Grundton & Welle','train',{rate:1100,freq:165}],
-        ['s99','Teekessel','cozy','🫖','Sanftes Dampf-Zischen','noise',{type:'white',filter:'highpass',freq:2800,q:0.5,lfo:0.2,depth:280}],
-        ['s100','Standuhr','cozy','⏳','Schweres Pendel-Ticken','pulse',{interval:1500,freq:980,decay:0.05,jitter:0}],
-      ];
-
-      const SOUNDS = CATALOG_RAW.map(([id, name, category, icon, desc, engine, params]) => ({
-        id, name, category, icon, desc, engine, params,
-      }));
-      const SOUND_MAP = new Map(SOUNDS.map(s => [s.id, s]));
-
-      const PRESETS = [
-        { id: 'deep_focus', name: 'Deep Focus', tag: 'Fokus', layers: { s03: 0.55, s21: 0.3, s08: 0.22 } },
-        { id: 'deep_sleep', name: 'Tiefschlaf', tag: 'Sleep', layers: { s26: 0.6, s12: 0.25, s39: 0.2 } },
-        { id: 'rain_hearth', name: 'Regen & Kamin', tag: 'Cozy', layers: { s21: 0.5, s82: 0.45, s24: 0.28 } },
-        { id: 'evening_piano', name: 'Abendklavier', tag: 'Klavier', layers: { s64: 0.65, s93: 0.2 } },
-        { id: 'forest_med', name: 'Waldmeditation', tag: 'Meditation', layers: { s30: 0.48, s46: 0.26, s35: 0.22 } },
-      ];
-
-      const state = {
-        isPlaying: false,
-        category: 'all',
-        search: '',
-        onlyFav: false,
-        onlyActive: false,
-        master: 0.8,
-        favorites: [],
-        layers: {
-          s21: { active: true, muted: false, volume: 0.45 },
-          s64: { active: true, muted: false, volume: 0.5 },
-        },
-        timer: {
-          durationSec: 30 * 60,
-          remainingSec: 30 * 60,
-          fadeSec: 30,
-          running: false,
-          lastTick: null,
-        },
-        wakeLock: false,
+    SOUNDS.forEach((s) => {
+      state.sounds[s.id] = {
+        enabled: false,
+        volume: s.defaultVolume,
+        gainNode: null,
+        isFading: false,
+        fadeTimeout: null,
       };
+    });
 
-      // Web Audio Engine mit Buffer-Cache & sauberem Cleanup
-      const audio = {
-        ctx: null,
-        fadeGain: null,
-        masterGain: null,
-        reverbWet: null,
-        buffers: new Map(),
-        activeVoices: new Map(), // soundId -> { gain, stop }
-      };
+    // =========================================================================
+    // 3. Web Audio Engine (Synthese + Fading)
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let noiseBufferCache = null;
+    let thunderTimerId = null;
+    let campfireTimerId = null;
+    let rainDropTimerId = null;
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const d = JSON.parse(raw);
-          if (typeof d.master === 'number') state.master = Math.min(1, Math.max(0, d.master));
-          if (Array.isArray(d.favorites)) state.favorites = d.favorites.filter(id => SOUND_MAP.has(id));
-          if (d.layers && typeof d.layers === 'object') {
-            const clean = {};
-            for (const [id, cfg] of Object.entries(d.layers)) {
-              if (SOUND_MAP.has(id) && cfg && typeof cfg === 'object') {
-                clean[id] = {
-                  active: Boolean(cfg.active),
-                  muted: Boolean(cfg.muted),
-                  volume: Math.min(1, Math.max(0, Number(cfg.volume) || 0)),
-                };
-              }
-            }
-            state.layers = clean;
-          }
-          if (typeof d.category === 'string' && CATEGORIES.some(c => c.id === d.category)) {
-            state.category = d.category;
-          }
-          if (typeof d.search === 'string') state.search = d.search;
-          if (typeof d.onlyFav === 'boolean') state.onlyFav = d.onlyFav;
-          if (typeof d.onlyActive === 'boolean') state.onlyActive = d.onlyActive;
-          if (d.timer && typeof d.timer === 'object') {
-            const dur = Math.max(60, Math.min(480 * 60, Number(d.timer.durationSec) || 1800));
-            state.timer.durationSec = dur;
-            state.timer.remainingSec = dur;
-            state.timer.fadeSec = Number(d.timer.fadeSec) || 30;
-          }
-        } catch (err) {
-          console.warn('Storage load error:', err);
+    function ensureAudioContext() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
         }
+        return audioCtx;
       }
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            master: state.master,
-            favorites: state.favorites,
-            layers: state.layers,
-            category: state.category,
-            search: state.search,
-            onlyFav: state.onlyFav,
-            onlyActive: state.onlyActive,
-            timer: {
-              durationSec: state.timer.durationSec,
-              fadeSec: state.timer.fadeSec,
-            },
-          }));
-        } catch (_) {}
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+
+      // Gemeinsamer Rauschpuffer (3 Sekunden weißes Rauschen für effiziente Filterung)
+      noiseBufferCache = createWhiteNoiseBuffer(audioCtx, 3);
+
+      // Alle 6 Sound-Graphen aufbauen
+      SOUNDS.forEach((s) => {
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gainNode.connect(masterGain);
+        state.sounds[s.id].gainNode = gainNode;
+        buildSoundGraph(s.id, gainNode);
+      });
+
+      // Dynamische Ereignisse (Donner, Knistern, Regentropfen)
+      startDynamicGenerators();
+      return audioCtx;
+    }
+
+    function createWhiteNoiseBuffer(ctx, seconds) {
+      const length = Math.floor(ctx.sampleRate * seconds);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
       }
+      return buffer;
+    }
 
-      function showToast(text) {
-        const el = document.getElementById('toast');
-        el.textContent = text;
-        el.classList.add('is-visible');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.remove('is-visible'), 2300);
-      }
+    function createLoopingNoise(ctx, buffer, playbackRate = 1) {
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      src.playbackRate.value = playbackRate;
+      src.start();
+      return src;
+    }
 
-      async function ensureAudio() {
-        if (!audio.ctx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return null;
-          audio.ctx = new Ctx();
-          audio.fadeGain = audio.ctx.createGain();
-          audio.fadeGain.gain.value = 1;
-          audio.masterGain = audio.ctx.createGain();
-          audio.masterGain.gain.value = state.master;
+    function buildSoundGraph(id, destination) {
+      const ctx = audioCtx;
 
-          // Leichter synthetischer Raum (Impulse Buffer)
-          const len = Math.floor(audio.ctx.sampleRate * 2.4);
-          const imp = audio.ctx.createBuffer(2, len, audio.ctx.sampleRate);
-          for (let ch = 0; ch < 2; ch++) {
-            const data = imp.getChannelData(ch);
-            for (let i = 0; i < len; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-            }
-          }
-          const conv = audio.ctx.createConvolver();
-          conv.buffer = imp;
-          audio.reverbWet = audio.ctx.createGain();
-          audio.reverbWet.gain.value = 0.28;
-          conv.connect(audio.reverbWet);
-          audio.reverbWet.connect(audio.fadeGain);
-          audio.reverbInput = conv;
-
-          audio.fadeGain.connect(audio.masterGain);
-          audio.masterGain.connect(audio.ctx.destination);
-        }
-        if (audio.ctx.state === 'suspended') {
-          try { await audio.ctx.resume(); } catch (_) {}
-        }
-        return audio.ctx;
-      }
-
-      function getNoiseBuffer(type) {
-        const key = type || 'pink';
-        if (audio.buffers.has(key)) return audio.buffers.get(key);
-        const ctx = audio.ctx;
-        const length = ctx.sampleRate * 4;
-        const buf = ctx.createBuffer(1, length, ctx.sampleRate);
-        const out = buf.getChannelData(0);
-
-        if (key === 'white') {
-          for (let i = 0; i < length; i++) out[i] = Math.random() * 2 - 1;
-        } else if (key === 'brown') {
-          let last = 0;
-          for (let i = 0; i < length; i++) {
-            last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
-            out[i] = last * 2.8;
-          }
-        } else if (key === 'blue') {
-          let prev = 0;
-          for (let i = 0; i < length; i++) {
-            const w = Math.random() * 2 - 1;
-            out[i] = (w - prev) * 0.65;
-            prev = w;
-          }
-        } else if (key === 'violet') {
-          let p1 = 0, p2 = 0;
-          for (let i = 0; i < length; i++) {
-            const w = Math.random() * 2 - 1;
-            const d = w - p1;
-            out[i] = (d - p2) * 0.5;
-            p2 = d;
-            p1 = w;
-          }
-        } else {
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < length; i++) {
-            const w = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + w * 0.0555179;
-            b1 = 0.99332 * b1 + w * 0.0750759;
-            b2 = 0.96900 * b2 + w * 0.1538520;
-            b3 = 0.86650 * b3 + w * 0.3104856;
-            b4 = 0.55000 * b4 + w * 0.5329522;
-            b5 = -0.7616 * b5 - w * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.04;
-            b6 = w * 0.115926;
-          }
-        }
-        audio.buffers.set(key, buf);
-        return buf;
-      }
-
-      function playPianoVoice(freq, dur, vel, destGain) {
-        const ctx = audio.ctx;
-        if (!ctx || !state.isPlaying) return;
-        const now = ctx.currentTime;
-        const o1 = ctx.createOscillator();
-        const o2 = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const env = ctx.createGain();
-        const hGain = ctx.createGain();
-
-        o1.type = 'triangle';
-        o2.type = 'sine';
-        o1.frequency.setValueAtTime(freq, now);
-        o2.frequency.setValueAtTime(freq * 2, now);
-        hGain.gain.value = 0.16;
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(Math.min(freq * 4, 2600), now);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.15, 300), now + dur);
-
-        env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(vel, now + 0.025);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-        o1.connect(filter);
-        o2.connect(hGain);
-        hGain.connect(filter);
-        filter.connect(env);
-        env.connect(destGain);
-        if (audio.reverbInput) env.connect(audio.reverbInput);
-
-        o1.start(now);
-        o2.start(now);
-        o1.stop(now + dur + 0.05);
-        o2.stop(now + dur + 0.05);
-      }
-
-      function createVoice(soundId) {
-        const s = SOUND_MAP.get(soundId);
-        const ctx = audio.ctx;
-        if (!s || !ctx) return null;
+      if (id === 'rain') {
+        // Sanfter Regen: Bandpass + Highshelf
+        const noise = createLoopingNoise(ctx, noiseBufferCache, 1.0);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1450;
+        bp.Q.value = 0.55;
 
         const gain = ctx.createGain();
-        const cfg = state.layers[soundId] || { active: true, muted: false, volume: 0.5 };
-        gain.gain.value = cfg.muted ? 0 : cfg.volume;
-        gain.connect(audio.fadeGain);
+        gain.gain.value = 0.65;
 
-        const stops = [];
-        const timers = [];
-        const p = s.params || {};
-
-        const addNoiseLoop = (type, filterType, freq, q, lfoRate, depth) => {
-          const src = ctx.createBufferSource();
-          src.buffer = getNoiseBuffer(type);
-          src.loop = true;
-          const filter = ctx.createBiquadFilter();
-          filter.type = filterType || 'lowpass';
-          filter.frequency.value = freq || 1200;
-          filter.Q.value = q || 0.6;
-          src.connect(filter);
-          filter.connect(gain);
-
-          if (lfoRate && depth) {
-            const lfo = ctx.createOscillator();
-            const lg = ctx.createGain();
-            lfo.frequency.value = lfoRate;
-            lg.gain.value = depth;
-            lfo.connect(lg);
-            lg.connect(filter.frequency);
-            lfo.start();
-            stops.push(() => { try { lfo.stop(); } catch (_) {} });
-          }
-          src.start();
-          stops.push(() => { try { src.stop(); } catch (_) {} });
-        };
-
-        switch (s.engine) {
-          case 'noise':
-            addNoiseLoop(p.type, p.filter, p.freq, p.q, p.lfo, p.depth);
-            break;
-          case 'drone': {
-            const o1 = ctx.createOscillator();
-            const o2 = ctx.createOscillator();
-            const f = ctx.createBiquadFilter();
-            const g = ctx.createGain();
-            o1.type = p.wave || 'sine';
-            o2.type = p.wave || 'sine';
-            o1.frequency.value = p.freq || 110;
-            o2.frequency.value = (p.freq || 110) + (p.detune || 1);
-            f.type = 'lowpass';
-            f.frequency.value = p.filter || 300;
-            g.gain.value = 0.22;
-            o1.connect(f); o2.connect(f); f.connect(g); g.connect(gain);
-            o1.start(); o2.start();
-            stops.push(() => { try { o1.stop(); o2.stop(); } catch (_) {} });
-            break;
-          }
-          case 'binaural': {
-            const l = ctx.createOscillator();
-            const r = ctx.createOscillator();
-            const merger = ctx.createChannelMerger(2);
-            const g = ctx.createGain();
-            g.gain.value = 0.16;
-            l.frequency.value = p.base || 180;
-            r.frequency.value = (p.base || 180) + (p.beat || 10);
-            l.connect(merger, 0, 0);
-            r.connect(merger, 0, 1);
-            merger.connect(g); g.connect(gain);
-            l.start(); r.start();
-            stops.push(() => { try { l.stop(); r.stop(); } catch (_) {} });
-            break;
-          }
-          case 'isochronic': {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            const lfo = ctx.createOscillator();
-            const lg = ctx.createGain();
-            osc.frequency.value = p.freq || 220;
-            g.gain.value = 0.12;
-            lfo.type = 'square';
-            lfo.frequency.value = p.rate || 6;
-            lg.gain.value = 0.12;
-            lfo.connect(lg); lg.connect(g.gain);
-            osc.connect(g); g.connect(gain);
-            osc.start(); lfo.start();
-            stops.push(() => { try { osc.stop(); lfo.stop(); } catch (_) {} });
-            break;
-          }
-          case 'pad': {
-            const g = ctx.createGain();
-            g.gain.value = 0.075;
-            g.connect(gain);
-            if (audio.reverbInput) g.connect(audio.reverbInput);
-            const oscs = (p.notes || [220, 330, 440]).map((freq, i) => {
-              const o = ctx.createOscillator();
-              o.type = 'sine';
-              o.frequency.value = freq + (i % 2 === 0 ? 0.5 : -0.5);
-              o.connect(g);
-              o.start();
-              return o;
-            });
-            stops.push(() => oscs.forEach(o => { try { o.stop(); } catch (_) {} }));
-            break;
-          }
-          case 'piano': {
-            const scale = p.scale || [261.63, 329.63, 392.0, 523.25];
-            let idx = 0;
-            const step = () => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const note = scale[(idx * 2 + Math.floor(Math.random() * 2)) % scale.length];
-              playPianoVoice(note, 3.0, p.vel || 0.13, gain);
-              if (Math.random() < 0.35) {
-                const fifth = scale[(scale.indexOf(note) + 2) % scale.length];
-                const t = setTimeout(() => playPianoVoice(fifth, 2.4, (p.vel || 0.13) * 0.55, gain), 140);
-                timers.push(t);
-              }
-              idx++;
-            };
-            step();
-            timers.push(setInterval(step, p.tempo || 1500));
-            break;
-          }
-          case 'bowl': {
-            const trigger = () => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const now = ctx.currentTime;
-              const root = p.root || 216;
-              [1, 2.01, 2.98].forEach((ratio, i) => {
-                const o = ctx.createOscillator();
-                const g = ctx.createGain();
-                o.type = 'sine';
-                o.frequency.setValueAtTime(root * ratio, now);
-                g.gain.setValueAtTime(0.0001, now);
-                g.gain.linearRampToValueAtTime(0.14 / (i + 1), now + 0.45);
-                g.gain.exponentialRampToValueAtTime(0.0001, now + 6.8);
-                o.connect(g); g.connect(gain);
-                if (audio.reverbInput) g.connect(audio.reverbInput);
-                o.start(now); o.stop(now + 7.0);
-              });
-            };
-            trigger();
-            timers.push(setInterval(trigger, 7800));
-            break;
-          }
-          case 'bell': {
-            const trigger = () => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const now = ctx.currentTime;
-              const f = (p.base || 660) * (0.85 + Math.random() * 0.35);
-              const o = ctx.createOscillator();
-              const g = ctx.createGain();
-              o.type = 'triangle';
-              o.frequency.setValueAtTime(f, now);
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.08, now + 0.015);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
-              o.connect(g); g.connect(gain);
-              if (audio.reverbInput) g.connect(audio.reverbInput);
-              o.start(now); o.stop(now + 3.1);
-            };
-            trigger();
-            timers.push(setInterval(trigger, p.interval || 3200));
-            break;
-          }
-          case 'campfire': {
-            addNoiseLoop('brown', 'lowpass', p.freq || 220, 0.6, 0.12, 40);
-            timers.push(setInterval(() => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const n = 1 + Math.floor(Math.random() * 3);
-              for (let i = 0; i < n; i++) {
-                const src = ctx.createBufferSource();
-                src.buffer = getNoiseBuffer('white');
-                const hp = ctx.createBiquadFilter();
-                hp.type = 'highpass';
-                hp.frequency.value = 2600 + Math.random() * 2200;
-                const g = ctx.createGain();
-                const t = ctx.currentTime + Math.random() * 0.3;
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.1, t + 0.008);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-                src.connect(hp); hp.connect(g); g.connect(gain);
-                src.start(t, Math.random() * 2, 0.14);
-              }
-            }, 700));
-            break;
-          }
-          case 'thunder': {
-            addNoiseLoop('brown', 'lowpass', 140, 0.8, 0, 0);
-            timers.push(setInterval(() => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              if (Math.random() < (p.chance || 0.4)) {
-                const src = ctx.createBufferSource();
-                src.buffer = getNoiseBuffer('brown');
-                const lp = ctx.createBiquadFilter();
-                lp.type = 'lowpass';
-                lp.frequency.value = (p.freq || 110) + Math.random() * 45;
-                const g = ctx.createGain();
-                const t = ctx.currentTime;
-                g.gain.setValueAtTime(0.001, t);
-                g.gain.linearRampToValueAtTime(0.42, t + 0.6);
-                g.gain.exponentialRampToValueAtTime(0.001, t + 3.0);
-                src.connect(lp); lp.connect(g); g.connect(gain);
-                src.start(t, 0, 3.2);
-              }
-            }, 5200));
-            break;
-          }
-          case 'train':
-            addNoiseLoop('brown', 'bandpass', p.freq || 280, 1.4, 1000 / (p.rate || 650), 95);
-            break;
-          case 'birds': {
-            timers.push(setInterval(() => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              if (Math.random() < 0.62) {
-                const t = ctx.currentTime;
-                const f = (p.minFreq || 2000) + Math.random() * (p.span || 1400);
-                const o = ctx.createOscillator();
-                const g = ctx.createGain();
-                o.type = 'sine';
-                o.frequency.setValueAtTime(f, t);
-                o.frequency.exponentialRampToValueAtTime(f * (0.85 + Math.random() * 0.35), t + 0.16);
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.05, t + 0.03);
-                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-                o.connect(g); g.connect(gain);
-                if (audio.reverbInput) g.connect(audio.reverbInput);
-                o.start(t); o.stop(t + 0.25);
-              }
-            }, p.interval || 1900));
-            break;
-          }
-          case 'heartbeat': {
-            const iv = Math.round(60000 / (p.bpm || 58));
-            timers.push(setInterval(() => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const beat = (freqHz, peak, delayMs) => {
-                const t = setTimeout(() => {
-                  if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-                  const now = ctx.currentTime;
-                  const o = ctx.createOscillator();
-                  const g = ctx.createGain();
-                  o.type = 'sine';
-                  o.frequency.setValueAtTime(freqHz, now);
-                  g.gain.setValueAtTime(0.001, now);
-                  g.gain.linearRampToValueAtTime(peak, now + 0.04);
-                  g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-                  o.connect(g); g.connect(gain);
-                  o.start(now); o.stop(now + 0.25);
-                }, delayMs);
-                timers.push(t);
-              };
-              beat(64, 0.38, 0);
-              beat(54, 0.25, 240);
-            }, iv));
-            break;
-          }
-          case 'breath': {
-            const cycle = p.cycle || 12000;
-            const pulse = () => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const now = ctx.currentTime;
-              const o = ctx.createOscillator();
-              const g = ctx.createGain();
-              o.type = 'sine';
-              o.frequency.setValueAtTime(160, now);
-              g.gain.setValueAtTime(0.001, now);
-              g.gain.linearRampToValueAtTime(0.16, now + 4.0);
-              g.gain.linearRampToValueAtTime(0.001, now + 11.4);
-              o.connect(g); g.connect(gain);
-              o.start(now); o.stop(now + 11.6);
-            };
-            pulse();
-            timers.push(setInterval(pulse, cycle));
-            break;
-          }
-          case 'whale': {
-            const iv = p.interval || 6800;
-            const sing = () => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const now = ctx.currentTime;
-              const o = ctx.createOscillator();
-              const g = ctx.createGain();
-              const f = p.freq || 155;
-              o.type = 'sine';
-              o.frequency.setValueAtTime(f, now);
-              o.frequency.exponentialRampToValueAtTime(f * 1.35, now + 2.4);
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.12, now + 0.4);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
-              o.connect(g); g.connect(gain);
-              if (audio.reverbInput) g.connect(audio.reverbInput);
-              o.start(now); o.stop(now + 3.8);
-            };
-            sing();
-            timers.push(setInterval(sing, iv));
-            break;
-          }
-          case 'pulse':
-          default: {
-            timers.push(setInterval(() => {
-              if (!state.isPlaying || !audio.activeVoices.has(soundId)) return;
-              const now = ctx.currentTime;
-              const o = ctx.createOscillator();
-              const g = ctx.createGain();
-              const f = (p.freq || 900) * (1 + (Math.random() - 0.5) * (p.jitter || 0.1));
-              o.type = 'triangle';
-              o.frequency.setValueAtTime(f, now);
-              const dec = p.decay || 0.15;
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.12, now + 0.015);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + dec);
-              o.connect(g); g.connect(gain);
-              o.start(now); o.stop(now + dec + 0.04);
-            }, p.interval || 1200));
-            break;
-          }
-        }
-
-        return {
-          gain,
-          stop: () => {
-            timers.forEach(t => { clearTimeout(t); clearInterval(t); });
-            stops.forEach(fn => fn());
-            try { gain.disconnect(); } catch (_) {}
-          },
-        };
+        noise.connect(bp);
+        bp.connect(gain);
+        gain.connect(destination);
       }
 
-      async function syncAudio() {
-        const activeIds = Object.entries(state.layers)
-          .filter(([, c]) => c && c.active)
-          .map(([id]) => id);
+      if (id === 'thunder') {
+        // Gewitter: Grundregen + tiefes Rollen
+        const rainNoise = createLoopingNoise(ctx, noiseBufferCache, 0.92);
+        const rainFilter = ctx.createBiquadFilter();
+        rainFilter.type = 'lowpass';
+        rainFilter.frequency.value = 1100;
+        const rainGain = ctx.createGain();
+        rainGain.gain.value = 0.45;
+        rainNoise.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(destination);
 
-        if (!state.isPlaying || activeIds.length === 0) {
-          for (const v of audio.activeVoices.values()) v.stop();
-          audio.activeVoices.clear();
-          updateChrome();
-          return;
-        }
+        const rumbleNoise = createLoopingNoise(ctx, noiseBufferCache, 0.5);
+        const rumbleFilter = ctx.createBiquadFilter();
+        rumbleFilter.type = 'lowpass';
+        rumbleFilter.frequency.value = 135;
+        const rumbleGain = ctx.createGain();
+        rumbleGain.gain.value = 0.5;
+        rumbleNoise.connect(rumbleFilter);
+        rumbleFilter.connect(rumbleGain);
+        rumbleGain.connect(destination);
+      }
 
-        const ctx = await ensureAudio();
-        if (!ctx) return;
+      if (id === 'waves') {
+        // Meereswellen: Tiefpass-Rauschen + langsamer LFO (~0.11 Hz)
+        const noise = createLoopingNoise(ctx, noiseBufferCache, 0.8);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 520;
+        lp.Q.value = 0.7;
 
-        audio.fadeGain.gain.setTargetAtTime(1, ctx.currentTime, 0.12);
-        audio.masterGain.gain.setTargetAtTime(state.master, ctx.currentTime, 0.06);
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.11; // ca. 9s Wellenzyklus
 
-        for (const [id, v] of audio.activeVoices.entries()) {
-          if (!activeIds.includes(id)) {
-            v.stop();
-            audio.activeVoices.delete(id);
+        const lfoDepth = ctx.createGain();
+        lfoDepth.gain.value = 380; // moduliert Cutoff zwischen ~140Hz und ~900Hz
+        lfo.connect(lfoDepth);
+        lfoDepth.connect(lp.frequency);
+
+        const waveGain = ctx.createGain();
+        waveGain.gain.value = 0.75;
+
+        const waveLfoGain = ctx.createGain();
+        waveLfoGain.gain.value = 0.35;
+        lfo.connect(waveLfoGain);
+        waveLfoGain.connect(waveGain.gain);
+
+        noise.connect(lp);
+        lp.connect(waveGain);
+        waveGain.connect(destination);
+        lfo.start();
+      }
+
+      if (id === 'wind') {
+        // Wind im Wald: Bandpass mit langsamer LFO-Modulation
+        const noise = createLoopingNoise(ctx, noiseBufferCache, 0.85);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 580;
+        bp.Q.value = 1.4;
+
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.07;
+
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 260;
+        lfo.connect(lfoGain);
+        lfoGain.connect(bp.frequency);
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0.65;
+
+        noise.connect(bp);
+        bp.connect(gain);
+        gain.connect(destination);
+        lfo.start();
+      }
+
+      if (id === 'campfire') {
+        // Lagerfeuer: Warmes Tiefenrauschen (Knistern kommt über startDynamicGenerators)
+        const noise = createLoopingNoise(ctx, noiseBufferCache, 0.65);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 220;
+        lp.Q.value = 0.9;
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0.75;
+
+        noise.connect(lp);
+        lp.connect(gain);
+        gain.connect(destination);
+      }
+
+      if (id === 'stream') {
+        // Bach / Fluss: Höherfrequentes, moduliertes Plätschern
+        const noise = createLoopingNoise(ctx, noiseBufferCache, 1.15);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2100;
+        bp.Q.value = 0.9;
+
+        const lfo = ctx.createOscillator();
+        lfo.type = 'triangle';
+        lfo.frequency.value = 0.32;
+
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 650;
+        lfo.connect(lfoGain);
+        lfoGain.connect(bp.frequency);
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0.45;
+
+        noise.connect(bp);
+        bp.connect(gain);
+        gain.connect(destination);
+        lfo.start();
+      }
+    }
+
+    function startDynamicGenerators() {
+      // Gelegentlicher Donner beim Gewitter
+      const scheduleThunder = () => {
+        const delayMs = 9000 + Math.random() * 16000;
+        thunderTimerId = setTimeout(() => {
+          if (audioCtx && state.isPlaying && state.sounds.thunder.enabled && !state.isTimerFading) {
+            triggerThunderClap();
           }
-        }
+          scheduleThunder();
+        }, delayMs);
+      };
+      scheduleThunder();
 
-        for (const id of activeIds) {
-          const cfg = state.layers[id];
-          if (!audio.activeVoices.has(id)) {
-            const voice = createVoice(id);
-            if (voice) audio.activeVoices.set(id, voice);
-          } else {
-            const v = audio.activeVoices.get(id);
-            v.gain.gain.setTargetAtTime(cfg.muted ? 0 : cfg.volume, ctx.currentTime, 0.05);
+      // Knister-Impulse beim Lagerfeuer
+      const scheduleCrackle = () => {
+        const delayMs = 120 + Math.random() * 480;
+        campfireTimerId = setTimeout(() => {
+          if (audioCtx && state.isPlaying && state.sounds.campfire.enabled && !state.isTimerFading) {
+            triggerCrackle();
           }
-        }
-        updateChrome();
-      }
+          scheduleCrackle();
+        }, delayMs);
+      };
+      scheduleCrackle();
 
-      // Range Fill helper
-      function setRangeFill(input) {
-        const min = Number(input.min || 0);
-        const max = Number(input.max || 100);
-        const val = Number(input.value || 0);
-        const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
-        input.style.setProperty('--fill', `${pct}%`);
-      }
-
-      function setLayerVolume(id, vol) {
-        const v = Math.max(0, Math.min(1, vol));
-        state.layers[id] = { active: v > 0, muted: false, volume: v };
-        if (v > 0 && !state.isPlaying) state.isPlaying = true;
-        saveState();
-        syncAudio();
-        if (document.getElementById('mixModal').classList.contains('is-open')) {
-          renderMixModal();
-        }
-      }
-
-      function toggleMute(id) {
-        const cfg = state.layers[id];
-        if (!cfg || !cfg.active) {
-          setLayerVolume(id, 0.5);
-          renderSounds();
-          return;
-        }
-        cfg.muted = !cfg.muted;
-        saveState();
-        syncAudio();
-        renderSounds();
-        if (document.getElementById('mixModal').classList.contains('is-open')) {
-          renderMixModal();
-        }
-      }
-
-      function toggleFavorite(id) {
-        const i = state.favorites.indexOf(id);
-        if (i >= 0) state.favorites.splice(i, 1);
-        else state.favorites.push(id);
-        saveState();
-        renderSounds();
-      }
-
-      function applyPreset(preset) {
-        state.layers = {};
-        for (const [id, vol] of Object.entries(preset.layers)) {
-          state.layers[id] = { active: true, muted: false, volume: vol };
-        }
-        state.isPlaying = true;
-        saveState();
-        renderSounds();
-        syncAudio();
-        showToast(`Preset „${preset.name}“ aktiv`);
-      }
-
-      // Timer & Fade-Out
-      function fmtTime(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const r = s % 60;
-        return h > 0
-          ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`
-          : `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
-      }
-
-      function startTimer(minutes) {
-        const mins = Math.max(1, Math.min(480, Number(minutes) || 30));
-        state.timer.durationSec = mins * 60;
-        state.timer.remainingSec = mins * 60;
-        state.timer.fadeSec = Number(document.getElementById('fadeOutSec').value) || 30;
-        state.timer.running = true;
-        state.timer.lastTick = Date.now();
-        if (!state.isPlaying) state.isPlaying = true;
-        saveState();
-        syncAudio();
-        updateTimerUI();
-        showToast(`Sleep-Timer: ${mins} Min.`);
-      }
-
-      function cancelTimer() {
-        state.timer.running = false;
-        state.timer.remainingSec = state.timer.durationSec;
-        if (audio.fadeGain && audio.ctx) {
-          audio.fadeGain.gain.setTargetAtTime(1, audio.ctx.currentTime, 0.2);
-        }
-        updateTimerUI();
-      }
-
-      setInterval(() => {
-        if (!state.timer.running) return;
-        const now = Date.now();
-        const dt = (now - (state.timer.lastTick || now)) / 1000;
-        state.timer.lastTick = now;
-        state.timer.remainingSec = Math.max(0, state.timer.remainingSec - dt);
-
-        if (state.timer.remainingSec <= state.timer.fadeSec && audio.fadeGain && audio.ctx) {
-          const ratio = Math.max(0.0001, state.timer.remainingSec / state.timer.fadeSec);
-          audio.fadeGain.gain.setTargetAtTime(ratio, audio.ctx.currentTime, 0.35);
-        }
-
-        if (state.timer.remainingSec <= 0) {
-          state.timer.running = false;
-          state.isPlaying = false;
-          syncAudio();
-          showToast('Sleep-Timer beendet');
-        }
-        updateTimerUI();
-      }, 500);
-
-      function updateTimerUI() {
-        const { durationSec, remainingSec, running } = state.timer;
-        const pct = durationSec > 0 ? Math.max(0, Math.min(100, (remainingSec / durationSec) * 100)) : 0;
-
-        document.getElementById('timerCountdown').textContent = fmtTime(remainingSec);
-        document.getElementById('timerStatus').textContent = running
-          ? (remainingSec <= state.timer.fadeSec ? 'Fade-Out läuft…' : 'Timer läuft')
-          : 'Bereit · Sanftes Fade-Out';
-
-        document.getElementById('dockTimerBar').style.width = running ? `${pct}%` : '0%';
-        const pill = document.getElementById('dockTimerPill');
-        const hdr = document.getElementById('headerTimerText');
-        if (running) {
-          pill.textContent = fmtTime(remainingSec);
-          pill.classList.remove('hidden');
-          hdr.textContent = fmtTime(remainingSec);
-        } else {
-          pill.classList.add('hidden');
-          hdr.textContent = 'Timer';
-        }
-        document.getElementById('btnPauseTimer').classList.toggle('hidden', !running);
-      }
-
-      // Wake Lock
-      let wakeSentinel = null;
-      async function toggleWakeLock() {
-        if (!('wakeLock' in navigator)) {
-          showToast('Wake Lock nicht unterstützt');
-          return;
-        }
-        try {
-          if (!state.wakeLock) {
-            wakeSentinel = await navigator.wakeLock.request('screen');
-            state.wakeLock = true;
-            wakeSentinel.addEventListener('release', () => { state.wakeLock = false; updateChrome(); });
-            showToast('Display bleibt aktiv');
-          } else {
-            await wakeSentinel?.release();
-            wakeSentinel = null;
-            state.wakeLock = false;
-            showToast('Display-Automatik aktiv');
+      // Feine Regentropfen beim Regen
+      const scheduleRainDrop = () => {
+        const delayMs = 90 + Math.random() * 260;
+        rainDropTimerId = setTimeout(() => {
+          if (audioCtx && state.isPlaying && state.sounds.rain.enabled && !state.isTimerFading) {
+            triggerRainDrop();
           }
-        } catch (_) {
-          showToast('Wake Lock nicht verfügbar');
-        }
-        updateChrome();
+          scheduleRainDrop();
+        }, delayMs);
+      };
+      scheduleRainDrop();
+    }
+
+    function triggerThunderClap() {
+      const dest = state.sounds.thunder.gainNode;
+      if (!dest || !audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const duration = 2.4 + Math.random() * 2.2;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBufferCache;
+      src.playbackRate.value = 0.35 + Math.random() * 0.15;
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(190, now);
+      lp.frequency.exponentialRampToValueAtTime(55, now + duration);
+
+      const g = audioCtx.createGain();
+      const peak = 0.45 + Math.random() * 0.4;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      src.connect(lp);
+      lp.connect(g);
+      g.connect(dest);
+      src.start(now);
+      src.stop(now + duration + 0.1);
+    }
+
+    function triggerCrackle() {
+      const dest = state.sounds.campfire.gainNode;
+      if (!dest || !audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const dur = 0.025 + Math.random() * 0.04;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBufferCache;
+      src.playbackRate.value = 1.4 + Math.random() * 0.8;
+
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 2400 + Math.random() * 1800;
+
+      const g = audioCtx.createGain();
+      const amp = 0.12 + Math.random() * 0.25;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(amp, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(dest);
+      src.start(now);
+      src.stop(now + dur + 0.01);
+    }
+
+    function triggerRainDrop() {
+      const dest = state.sounds.rain.gainNode;
+      if (!dest || !audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      const baseFreq = 1800 + Math.random() * 2200;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.045);
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.035 + Math.random() * 0.04, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    }
+
+    // =========================================================================
+    // 4. Fading-Logik (GainNode-Rampen)
+    // =========================================================================
+    function rampParam(param, targetValue, durationSec) {
+      if (!audioCtx || !param) return;
+      const now = audioCtx.currentTime;
+      const safeTarget = Math.max(0.0001, targetValue);
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(Math.max(0.0001, param.value), now);
+      param.linearRampToValueAtTime(safeTarget, now + Math.max(0.02, durationSec));
+    }
+
+    function setSoundFadeBadge(id, text) {
+      const el = document.getElementById(`fadeBadge-${id}`);
+      if (!el) return;
+      if (text) {
+        el.textContent = text;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    function setSoundEnabled(id, enabled, fadeSec = FADE_IN_SEC) {
+      const sState = state.sounds[id];
+      if (!sState) return;
+
+      ensureAudioContext();
+      sState.enabled = enabled;
+
+      if (sState.fadeTimeout) {
+        clearTimeout(sState.fadeTimeout);
+        sState.fadeTimeout = null;
       }
 
-      // Rendering
-      function renderPresets() {
-        const el = document.getElementById('presetsGrid');
-        el.innerHTML = PRESETS.map(p => `
-          <button type="button" class="preset-card" data-preset="${p.id}">
-            <span class="preset-tag">${p.tag}</span>
-            <span class="preset-name">${p.name}</span>
-          </button>
-        `).join('');
-        el.querySelectorAll('.preset-card').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const p = PRESETS.find(x => x.id === btn.dataset.preset);
-            if (p) applyPreset(p);
-          });
+      const target = enabled ? sState.volume : 0.0001;
+      const effectiveFade = enabled ? fadeSec : FADE_OUT_SEC;
+
+      sState.isFading = true;
+      setSoundFadeBadge(id, enabled ? 'Fadet ein…' : 'Fadet aus…');
+      rampParam(sState.gainNode.gain, target, effectiveFade);
+
+      sState.fadeTimeout = setTimeout(() => {
+        sState.isFading = false;
+        setSoundFadeBadge(id, '');
+      }, effectiveFade * 1000);
+
+      updateSoundCardUI(id);
+      updateCountsAndStatus();
+    }
+
+    function setSoundVolume(id, volume01) {
+      const sState = state.sounds[id];
+      if (!sState) return;
+      sState.volume = Math.max(0, Math.min(1, volume01));
+
+      if (audioCtx && sState.gainNode && sState.enabled && !state.isTimerFading) {
+        const now = audioCtx.currentTime;
+        sState.gainNode.gain.cancelScheduledValues(now);
+        sState.gainNode.gain.setTargetAtTime(Math.max(0.0001, sState.volume), now, 0.05);
+      }
+    }
+
+    function masterPlay(fadeSec = FADE_IN_SEC) {
+      ensureAudioContext();
+
+      // Falls noch kein Sound aktiv ist, sanft Regen starten
+      const anyEnabled = SOUNDS.some((s) => state.sounds[s.id].enabled);
+      if (!anyEnabled) {
+        state.sounds.rain.enabled = true;
+        updateSoundCardUI('rain');
+      }
+
+      state.isPlaying = true;
+      state.isTimerFading = false;
+      document.getElementById('timerFadeBadge').classList.add('hidden');
+
+      rampParam(masterGain.gain, state.masterVolume, fadeSec);
+
+      SOUNDS.forEach((s) => {
+        const st = state.sounds[s.id];
+        if (st.enabled) {
+          st.isFading = true;
+          setSoundFadeBadge(s.id, 'Fadet ein…');
+          rampParam(st.gainNode.gain, st.volume, fadeSec);
+          if (st.fadeTimeout) clearTimeout(st.fadeTimeout);
+          st.fadeTimeout = setTimeout(() => {
+            st.isFading = false;
+            setSoundFadeBadge(s.id, '');
+          }, fadeSec * 1000);
+        }
+      });
+
+      updateMasterUI();
+      updateCountsAndStatus();
+      showToast('Wiedergabe fadet ein…');
+    }
+
+    function masterPause(fadeSec = FADE_OUT_SEC, silent = false) {
+      if (!audioCtx || !masterGain) {
+        state.isPlaying = false;
+        updateMasterUI();
+        return;
+      }
+
+      state.isPlaying = false;
+      rampParam(masterGain.gain, 0.0001, fadeSec);
+
+      SOUNDS.forEach((s) => {
+        const st = state.sounds[s.id];
+        if (st.enabled) {
+          st.isFading = true;
+          setSoundFadeBadge(s.id, 'Fadet aus…');
+          if (st.fadeTimeout) clearTimeout(st.fadeTimeout);
+          st.fadeTimeout = setTimeout(() => {
+            st.isFading = false;
+            setSoundFadeBadge(s.id, '');
+          }, fadeSec * 1000);
+        }
+      });
+
+      updateMasterUI();
+      updateCountsAndStatus();
+      if (!silent) showToast('Wiedergabe fadet aus…');
+    }
+
+    function applyPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+
+      ensureAudioContext();
+      state.isPlaying = true;
+      state.isTimerFading = false;
+      document.getElementById('timerFadeBadge').classList.add('hidden');
+
+      rampParam(masterGain.gain, state.masterVolume, 1.2);
+
+      SOUNDS.forEach((s) => {
+        const targetVol = preset.volumes[s.id] ?? 0;
+        const st = state.sounds[s.id];
+        const shouldEnable = targetVol > 0;
+
+        st.enabled = shouldEnable;
+        if (shouldEnable) {
+          st.volume = targetVol;
+        }
+
+        if (st.fadeTimeout) clearTimeout(st.fadeTimeout);
+        st.isFading = true;
+        setSoundFadeBadge(s.id, shouldEnable ? 'Crossfade…' : 'Fadet aus…');
+        rampParam(st.gainNode.gain, shouldEnable ? targetVol : 0.0001, CROSSFADE_SEC);
+
+        st.fadeTimeout = setTimeout(() => {
+          st.isFading = false;
+          setSoundFadeBadge(s.id, '');
+        }, CROSSFADE_SEC * 1000);
+
+        updateSoundCardUI(s.id);
+      });
+
+      const feedback = document.getElementById('presetFeedback');
+      feedback.textContent = `Kombi: ${preset.label}`;
+      feedback.classList.remove('opacity-0');
+      setTimeout(() => feedback.classList.add('opacity-0'), 2200);
+
+      updateMasterUI();
+      updateCountsAndStatus();
+      showToast(`Kombi „${preset.label}“ wird eingefadet`);
+    }
+
+    // =========================================================================
+    // 5. Sleep-Timer
+    // =========================================================================
+    function setSleepTimer(minutes) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerMinutes = minutes;
+      state.isTimerFading = false;
+      document.getElementById('timerFadeBadge').classList.add('hidden');
+
+      document.querySelectorAll('.timer-btn').forEach((btn) => {
+        const val = Number(btn.dataset.timer);
+        const active = val === minutes;
+        btn.className = active
+          ? 'timer-btn rounded-xl border border-indigo-400/60 bg-indigo-500/25 py-2.5 text-xs font-semibold text-indigo-200 transition active:scale-95'
+          : 'timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700';
+      });
+
+      if (minutes <= 0) {
+        state.timerEndEpoch = null;
+        document.getElementById('timerCountdown').textContent = 'Aus';
+        document.getElementById('timerCountdown').className = 'font-mono text-sm font-semibold tabular-nums text-slate-400';
+        return;
+      }
+
+      const totalMs = minutes * 60 * 1000;
+      state.timerTotalMs = totalMs;
+      state.timerEndEpoch = Date.now() + totalMs;
+      // Fade-Dauer: bei 15m -> 2 Minuten, sonst 3 Minuten (bzw. 15s falls < 1m)
+      state.timerFadeDurationMs = minutes >= 30 ? 3 * 60 * 1000 : (minutes >= 15 ? 2 * 60 * 1000 : 15000);
+
+      if (!state.isPlaying) {
+        masterPlay(FADE_IN_SEC);
+      }
+
+      updateTimerTick();
+      state.timerInterval = setInterval(updateTimerTick, 500);
+      showToast(`Sleep-Timer auf ${minutes} Min. gestellt`);
+    }
+
+    function updateTimerTick() {
+      if (!state.timerEndEpoch) return;
+      const remainingMs = Math.max(0, state.timerEndEpoch - Date.now());
+
+      const totalSec = Math.ceil(remainingMs / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      const countdownEl = document.getElementById('timerCountdown');
+      countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      countdownEl.className = 'font-mono text-sm font-semibold tabular-nums text-indigo-300';
+
+      // Automatisches Fade-Out im letzten Abschnitt
+      if (remainingMs > 0 && remainingMs <= state.timerFadeDurationMs && audioCtx && masterGain) {
+        if (!state.isTimerFading) {
+          state.isTimerFading = true;
+          document.getElementById('timerFadeBadge').classList.remove('hidden');
+          const fadeSec = Math.max(1, remainingMs / 1000);
+          rampParam(masterGain.gain, 0.0001, fadeSec);
+        }
+      }
+
+      if (remainingMs <= 0) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        state.timerEndEpoch = null;
+        state.timerMinutes = 0;
+        state.isTimerFading = false;
+        document.getElementById('timerFadeBadge').classList.add('hidden');
+        document.getElementById('timerCountdown').textContent = 'Beendet';
+        document.querySelectorAll('.timer-btn').forEach((btn) => {
+          const isOff = Number(btn.dataset.timer) === 0;
+          btn.className = isOff
+            ? 'timer-btn rounded-xl border border-indigo-400/60 bg-indigo-500/25 py-2.5 text-xs font-semibold text-indigo-200 transition active:scale-95'
+            : 'timer-btn rounded-xl border border-slate-800 bg-surfaceElevated py-2.5 text-xs font-medium text-slate-300 transition active:scale-95 hover:border-slate-700';
         });
+        masterPause(0.4, true);
+        showToast('Sleep-Timer beendet — gute Nacht');
       }
+    }
 
-      function renderCategories() {
-        const el = document.getElementById('categoryChips');
-        el.innerHTML = CATEGORIES.map(c => `
-          <button type="button" role="tab" aria-selected="${state.category === c.id}" class="cat-chip ${state.category === c.id ? 'is-active' : ''}" data-cat="${c.id}">
-            ${c.label}
-          </button>
-        `).join('');
-        el.querySelectorAll('.cat-chip').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.category = btn.dataset.cat;
-            saveState();
-            renderCategories();
-            renderSounds();
-          });
-        });
-      }
+    // =========================================================================
+    // 6. UI-Rendering & Events
+    // =========================================================================
+    function renderSoundCards() {
+      const container = document.getElementById('soundCardsContainer');
+      container.innerHTML = '';
 
-      function renderSounds() {
-        const grid = document.getElementById('soundsGrid');
-        const q = state.search.trim().toLowerCase();
+      SOUNDS.forEach((s) => {
+        const st = state.sounds[s.id];
+        const pct = Math.round(st.volume * 100);
 
-        const items = SOUNDS.filter(s => {
-          if (state.category !== 'all' && s.category !== state.category) return false;
-          if (state.onlyFav && !state.favorites.includes(s.id)) return false;
-          if (state.onlyActive && !state.layers[s.id]?.active) return false;
-          if (q && !`${s.name} ${s.desc}`.toLowerCase().includes(q)) return false;
-          return true;
-        });
-
-        document.getElementById('resultsCount').textContent = `${items.length} von 100 Sounds`;
-
-        if (items.length === 0) {
-          grid.innerHTML = '<div class="sound-card" style="grid-column:1/-1;text-align:center;color:var(--text-secondary);">Keine passenden Sounds gefunden.</div>';
-          return;
-        }
-
-        grid.innerHTML = items.map(s => {
-          const cfg = state.layers[s.id];
-          const active = Boolean(cfg && cfg.active);
-          const muted = Boolean(cfg && cfg.muted);
-          const fav = state.favorites.includes(s.id);
-          const pct = active ? Math.round((muted ? 0 : cfg.volume) * 100) : 0;
-          const toggleCls = muted ? 'is-muted' : (active ? 'is-on' : '');
-          const toggleLabel = muted ? 'Stumm' : (active ? 'Aktiv' : 'Aus');
-
-          return `
-            <article class="sound-card ${active && state.isPlaying ? 'is-active' : ''}" data-card="${s.id}">
-              <div class="sound-top">
-                <div class="sound-info">
-                  <span class="sound-icon" aria-hidden="true">${s.icon}</span>
-                  <div style="min-width:0;">
-                    <div class="sound-name">${s.name}</div>
-                    <div class="sound-desc">${s.desc}</div>
-                  </div>
+        const card = document.createElement('div');
+        card.id = `card-${s.id}`;
+        card.className = 'rounded-3xl border border-slate-800/90 bg-surface p-4 transition-colors';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              data-toggle="${s.id}"
+              aria-pressed="false"
+              class="flex min-w-0 flex-1 items-center gap-3.5 text-left active:opacity-80"
+            >
+              <div
+                id="iconBox-${s.id}"
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-800 bg-surfaceElevated text-2xl transition"
+              >
+                ${s.icon}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="truncate text-sm font-semibold text-white">${s.name}</span>
+                  <span id="fadeBadge-${s.id}" class="hidden rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-300 fade-indicator"></span>
                 </div>
-                <div class="sound-controls">
-                  <button type="button" class="toggle-btn ${toggleCls}" data-mute="${s.id}">${toggleLabel}</button>
-                  <button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" data-fav="${s.id}" aria-label="Favorit">${fav ? '★' : '☆'}</button>
-                </div>
+                <p class="truncate text-xs text-slate-400">${s.subtitle}</p>
               </div>
-              <div class="slider-row">
-                <input type="range" min="0" max="100" value="${pct}" class="kr-range" data-vol="${s.id}" aria-label="Lautstärke ${s.name}" />
-                <span class="vol-readout" data-out="${s.id}">${pct}%</span>
-              </div>
-            </article>
-          `;
-        }).join('');
+            </button>
 
-        grid.querySelectorAll('[data-vol]').forEach(slider => {
-          setRangeFill(slider);
-          slider.addEventListener('input', () => {
-            setRangeFill(slider);
-            const id = slider.dataset.vol;
-            const out = grid.querySelector(`[data-out="${id}"]`);
-            if (out) out.textContent = `${slider.value}%`;
-            setLayerVolume(id, Number(slider.value) / 100);
-          });
-        });
+            <button
+              type="button"
+              data-toggle="${s.id}"
+              class="rounded-xl border border-slate-700/80 bg-surfaceElevated px-3.5 py-2 text-xs font-semibold text-slate-300 transition active:scale-95"
+              id="toggleBtn-${s.id}"
+            >
+              Aus
+            </button>
+          </div>
 
-        grid.querySelectorAll('[data-mute]').forEach(btn => {
-          btn.addEventListener('click', () => toggleMute(btn.dataset.mute));
-        });
+          <div class="mt-3 flex items-center gap-3">
+            <input
+              id="slider-${s.id}"
+              type="range"
+              min="0"
+              max="100"
+              value="${pct}"
+              aria-label="Lautstärke ${s.name}"
+              class="sound-slider flex-1"
+              style="--slider-fill: ${s.color}; --slider-pct: ${pct}%;"
+            />
+            <span id="volLabel-${s.id}" class="w-10 text-right text-xs font-semibold tabular-nums text-slate-400">${pct}%</span>
+          </div>
+        `;
 
-        grid.querySelectorAll('[data-fav]').forEach(btn => {
-          btn.addEventListener('click', () => toggleFavorite(btn.dataset.fav));
-        });
-      }
+        container.appendChild(card);
 
-      function renderMixModal() {
-        const body = document.getElementById('mixModalBody');
-        const active = Object.entries(state.layers).filter(([, c]) => c && c.active);
-        if (active.length === 0) {
-          body.innerHTML = '<p style="color:var(--text-secondary);text-align:center;margin:16px 0;">Noch keine aktiven Layer im Mix.</p>';
-          return;
-        }
-        body.innerHTML = active.map(([id, cfg]) => {
-          const s = SOUND_MAP.get(id);
-          if (!s) return '';
-          const pct = Math.round((cfg.muted ? 0 : cfg.volume) * 100);
-          return `
-            <div class="mixer-item">
-              <div class="mixer-item-top">
-                <span>${s.icon} <strong>${s.name}</strong></span>
-                <button type="button" class="toggle-btn ${cfg.muted ? 'is-muted' : 'is-on'}" data-mmute="${id}">${cfg.muted ? 'Stumm' : 'Aktiv'}</button>
-              </div>
-              <div class="slider-row">
-                <input type="range" min="0" max="100" value="${pct}" class="kr-range" data-mvol="${id}" />
-                <span class="vol-readout">${pct}%</span>
-              </div>
-            </div>
-          `;
-        }).join('');
+        const slider = card.querySelector(`#slider-${s.id}`);
+        slider.addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          const vol01 = val / 100;
+          setSoundVolume(s.id, vol01);
+          slider.style.setProperty('--slider-pct', `${val}%`);
+          document.getElementById(`volLabel-${s.id}`).textContent = `${val}%`;
 
-        body.querySelectorAll('[data-mvol]').forEach(sl => {
-          setRangeFill(sl);
-          sl.addEventListener('input', () => {
-            setRangeFill(sl);
-            sl.nextElementSibling.textContent = `${sl.value}%`;
-            setLayerVolume(sl.dataset.mvol, Number(sl.value) / 100);
-          });
-        });
-        body.querySelectorAll('[data-mmute]').forEach(btn => {
-          btn.addEventListener('click', () => toggleMute(btn.dataset.mmute));
-        });
-      }
-
-      function updateChrome() {
-        const activeEntries = Object.entries(state.layers).filter(([, c]) => c && c.active);
-        document.getElementById('headerMixBadge').textContent = String(activeEntries.length);
-
-        const live = state.isPlaying && activeEntries.length > 0;
-        document.getElementById('statusDot').classList.toggle('is-live', live);
-        document.getElementById('statusLabel').textContent = live ? `${activeEntries.length} Layer aktiv` : 'Bereit · Offline';
-        document.getElementById('btnHeaderPlay').textContent = state.isPlaying ? 'Pause' : 'Start';
-        document.getElementById('btnDockPlay').textContent = state.isPlaying ? '❚❚' : '▶';
-
-        const names = activeEntries.map(([id]) => SOUND_MAP.get(id)?.name).filter(Boolean);
-        document.getElementById('dockTitle').textContent = names.length ? names.join(' · ') : 'Kein aktiver Mix';
-
-        const masterPct = Math.round(state.master * 100);
-        const ms = document.getElementById('masterSlider');
-        ms.value = String(masterPct);
-        setRangeFill(ms);
-        document.getElementById('masterReadout').textContent = `${masterPct}%`;
-
-        const wlBtn = document.getElementById('btnWakeLock');
-        wlBtn.textContent = state.wakeLock ? 'Display: An' : 'Display: Auto';
-        wlBtn.classList.toggle('is-active', state.wakeLock);
-      }
-
-      function bindEvents() {
-        const togglePlay = async () => {
-          state.isPlaying = !state.isPlaying;
-          await syncAudio();
-          renderSounds();
-        };
-        document.getElementById('btnHeaderPlay').addEventListener('click', togglePlay);
-        document.getElementById('btnDockPlay').addEventListener('click', togglePlay);
-
-        document.getElementById('masterSlider').addEventListener('input', e => {
-          setRangeFill(e.target);
-          state.master = Number(e.target.value) / 100;
-          document.getElementById('masterReadout').textContent = `${e.target.value}%`;
-          saveState();
-          if (audio.masterGain && audio.ctx) {
-            audio.masterGain.gain.setTargetAtTime(state.master, audio.ctx.currentTime, 0.05);
+          // Beim Hochziehen eines inaktiven Sounds sanft aktivieren
+          if (val > 0 && !state.sounds[s.id].enabled && state.isPlaying) {
+            setSoundEnabled(s.id, true, 1.2);
           }
         });
+      });
 
-        document.getElementById('btnClearMix').addEventListener('click', () => {
-          state.layers = {};
-          state.isPlaying = false;
-          saveState();
-          syncAudio();
-          renderSounds();
-          showToast('Mix geleert');
+      container.querySelectorAll('[data-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggle;
+          const next = !state.sounds[id].enabled;
+          setSoundEnabled(id, next, FADE_IN_SEC);
+          if (next && !state.isPlaying) {
+            masterPlay(FADE_IN_SEC);
+          }
         });
+      });
+    }
 
-        const searchInput = document.getElementById('searchInput');
-        const clearBtn = document.getElementById('btnClearSearch');
-        searchInput.value = state.search;
-        clearBtn.classList.toggle('hidden', !state.search);
-        searchInput.addEventListener('input', () => {
-          state.search = searchInput.value;
-          clearBtn.classList.toggle('hidden', !state.search);
-          saveState();
-          renderSounds();
-        });
-        clearBtn.addEventListener('click', () => {
-          searchInput.value = '';
-          state.search = '';
-          clearBtn.classList.add('hidden');
-          saveState();
-          renderSounds();
-        });
+    function updateSoundCardUI(id) {
+      const s = SOUNDS.find((item) => item.id === id);
+      const st = state.sounds[id];
+      if (!s || !st) return;
 
-        const favBtn = document.getElementById('btnFilterFav');
-        const actBtn = document.getElementById('btnFilterActive');
-        const syncFilterUI = () => {
-          favBtn.classList.toggle('is-active', state.onlyFav);
-          actBtn.classList.toggle('is-active', state.onlyActive);
-        };
-        syncFilterUI();
-        favBtn.addEventListener('click', () => { state.onlyFav = !state.onlyFav; syncFilterUI(); saveState(); renderSounds(); });
-        actBtn.addEventListener('click', () => { state.onlyActive = !state.onlyActive; syncFilterUI(); saveState(); renderSounds(); });
+      const card = document.getElementById(`card-${id}`);
+      const btn = document.getElementById(`toggleBtn-${id}`);
+      const iconBox = document.getElementById(`iconBox-${id}`);
+      const volLabel = document.getElementById(`volLabel-${id}`);
 
-        document.getElementById('btnWakeLock').addEventListener('click', toggleWakeLock);
-
-        // Timer Modal
-        const timerModal = document.getElementById('timerModal');
-        document.getElementById('btnOpenTimer').addEventListener('click', () => { updateTimerUI(); timerModal.classList.add('is-open'); });
-        document.getElementById('btnCloseTimer').addEventListener('click', () => timerModal.classList.remove('is-open'));
-        timerModal.addEventListener('click', e => { if (e.target === timerModal) timerModal.classList.remove('is-open'); });
-
-        document.querySelectorAll('.timer-chip').forEach(chip => {
-          chip.addEventListener('click', () => {
-            document.querySelectorAll('.timer-chip').forEach(c => c.classList.remove('is-selected'));
-            chip.classList.add('is-selected');
-            const mins = Number(chip.dataset.mins);
-            document.getElementById('customTimerMin').value = String(mins);
-            startTimer(mins);
-          });
-        });
-
-        document.getElementById('btnStartTimer').addEventListener('click', () => startTimer(document.getElementById('customTimerMin').value));
-        document.getElementById('btnPauseTimer').addEventListener('click', () => { state.timer.running = false; updateTimerUI(); });
-        document.getElementById('btnCancelTimer').addEventListener('click', cancelTimer);
-
-        // Mix Modal
-        const mixModal = document.getElementById('mixModal');
-        document.getElementById('btnOpenMix').addEventListener('click', () => { renderMixModal(); mixModal.classList.add('is-open'); });
-        document.getElementById('btnCloseMix').addEventListener('click', () => mixModal.classList.remove('is-open'));
-        mixModal.addEventListener('click', e => { if (e.target === mixModal) mixModal.classList.remove('is-open'); });
+      if (st.enabled) {
+        card.className = 'rounded-3xl border border-sky-500/40 bg-surface p-4 transition-colors shadow-lg shadow-black/25';
+        btn.textContent = 'An';
+        btn.className = 'rounded-xl border border-sky-400/60 bg-sky-500/20 px-3.5 py-2 text-xs font-semibold text-sky-200 transition active:scale-95';
+        iconBox.style.borderColor = `${s.color}66`;
+        iconBox.style.backgroundColor = `${s.color}1f`;
+        volLabel.className = 'w-10 text-right text-xs font-semibold tabular-nums text-sky-300';
+      } else {
+        card.className = 'rounded-3xl border border-slate-800/90 bg-surface p-4 transition-colors';
+        btn.textContent = 'Aus';
+        btn.className = 'rounded-xl border border-slate-700/80 bg-surfaceElevated px-3.5 py-2 text-xs font-semibold text-slate-300 transition active:scale-95';
+        iconBox.style.borderColor = '';
+        iconBox.style.backgroundColor = '';
+        volLabel.className = 'w-10 text-right text-xs font-semibold tabular-nums text-slate-400';
       }
+    }
 
-      loadState();
-      renderPresets();
-      renderCategories();
-      renderSounds();
-      bindEvents();
-      updateTimerUI();
-      updateChrome();
-    })();
+    function updateMasterUI() {
+      const btn = document.getElementById('masterPlayBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+
+      btn.setAttribute('aria-pressed', String(state.isPlaying));
+      if (state.isPlaying) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        btn.className = 'flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-400/25 transition active:scale-95 hover:bg-emerald-300';
+        dot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Läuft';
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        btn.className = 'flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sky-500 text-slate-950 shadow-lg shadow-sky-500/25 transition active:scale-95 hover:bg-sky-400';
+        dot.className = 'h-2 w-2 rounded-full bg-slate-500';
+        text.textContent = 'Pause';
+      }
+    }
+
+    function updateCountsAndStatus() {
+      const active = SOUNDS.filter((s) => state.sounds[s.id].enabled).length;
+      document.getElementById('activeCountLabel').textContent = `${active} aktiv`;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-6');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-6');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 7. Initialisierung & Event-Listener
+    // =========================================================================
+    renderSoundCards();
+    updateMasterUI();
+    updateCountsAndStatus();
+
+    document.getElementById('masterPlayBtn').addEventListener('click', () => {
+      if (state.isPlaying) {
+        masterPause(FADE_OUT_SEC);
+      } else {
+        masterPlay(FADE_IN_SEC);
+      }
+    });
+
+    const masterSlider = document.getElementById('masterVolumeSlider');
+    masterSlider.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.masterVolume = val / 100;
+      masterSlider.style.setProperty('--slider-pct', `${val}%`);
+      document.getElementById('masterVolumeValue').textContent = `${val}%`;
+      if (audioCtx && masterGain && state.isPlaying && !state.isTimerFading) {
+        masterGain.gain.setTargetAtTime(Math.max(0.0001, state.masterVolume), audioCtx.currentTime, 0.05);
+      }
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    document.querySelectorAll('.timer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setSleepTimer(Number(btn.dataset.timer)));
+    });
+
+    document.getElementById('fadeAllOutBtn').addEventListener('click', () => {
+      SOUNDS.forEach((s) => {
+        if (state.sounds[s.id].enabled) {
+          setSoundEnabled(s.id, false, FADE_OUT_SEC);
+        }
+      });
+      masterPause(FADE_OUT_SEC);
+    });
+
+    // iOS/Android Autoplay-Unlock bei erstem Tap auf die Seite
+    ['touchstart', 'pointerdown'].forEach((ev) => {
+      window.addEventListener(
+        ev,
+        () => {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        },
+        { passive: true }
+      );
+    });
   </script>
 </body>
 </html>
